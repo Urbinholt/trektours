@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Trektours Routes Preview</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
+  <style>
+    html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+    #map { height: 100%; }
+    .route-popup { max-width: 230px; }
+    .route-popup img { width: 100%; border-radius: 4px; margin-bottom: 6px; }
+    .route-popup h3 { margin: 0 0 6px; font-size: 1rem; }
+    .floating-panel {
+      position: absolute; top: 10px; left: 10px; z-index: 1000;
+      background: rgba(255, 255, 255, 0.95); padding: 10px 12px; border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .floating-panel input { width: 220px; padding: 6px; }
+  </style>
+</head>
+<body>
+  <div class="floating-panel">
+    <label>
+      Filter by title/location:
+      <input id="filterInput" type="text" placeholder="Start typing...">
+    </label>
+    <div id="routeCount"></div>
+  </div>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script>
+    const routes = [
+  {
+    "title": "Istorijos dvelksmas ir kaimo idilė Kupiškio apylinkėse (20 km)",
+    "url": "https://trektours.app/lt/marsrutas/istorijos-dvelksmas-ir-kaimo-idile-kupiskio-apylinkese-20-km",
+    "thumbnail": "https://files.trektours.app/8304/conversions/01JW66289T4DJE2KJDHSKYG112-gallery_thumb.jpg",
+    "lat": 55.850652396116,
+    "lng": 24.995611748609,
+    "location": "Kupiškio r.",
+    "slug": "istorijos-dvelksmas-ir-kaimo-idile-kupiskio-apylinkese-20-km",
+    "localPath": "routes/Istorijos_dvelksmas_ir_kaimo_idilė_Kupiškio_apylinkėse_20_km.gpx"
+  },
+  {
+    "title": "Skapiškio tylos peizažai (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/skapiskio-tylos-peizazai-18-km",
+    "thumbnail": "https://files.trektours.app/8316/conversions/01JW6A5JMCRYYCA2HNBRXVCBT8-gallery_thumb.jpg",
+    "lat": 55.887567422992,
+    "lng": 25.226464159936,
+    "location": "Kupiškio r.",
+    "slug": "skapiskio-tylos-peizazai-18-km",
+    "localPath": "routes/Skapiškio_tylos_peizažai_18_km.gpx"
+  },
+  {
+    "title": "Nuo dvaro iki dvaro Lėvens slėnio takais (16 km)",
+    "url": "https://trektours.app/lt/marsrutas/nuo-dvaro-iki-dvaro-levens-slenio-takais-16-km",
+    "thumbnail": "https://files.trektours.app/8328/conversions/01JW6BFWN0M3MYP57FJP70VPQ8-gallery_thumb.jpg",
+    "lat": 55.797252455958,
+    "lng": 24.86823678041,
+    "location": "Kupiškio r.",
+    "slug": "nuo-dvaro-iki-dvaro-levens-slenio-takais-16-km",
+    "localPath": "routes/Nuo_dvaro_iki_dvaro_Lėvens_slėnio_takais_16_km.gpx"
+  },
+  {
+    "title": "Laukų keliukais tarp dvarų: nuo Antašavos iki Salamiesčio (21 km)",
+    "url": "https://trektours.app/lt/marsrutas/lauku-keliukais-tarp-dvaru-nuo-antasavos-iki-salamiescio-21-km",
+    "thumbnail": "https://files.trektours.app/8340/conversions/01JW6BTNDA9KJVSJMWKQY2EDP2-gallery_thumb.jpg",
+    "lat": 55.916056706433,
+    "lng": 24.853545191085,
+    "location": "Kupiškio r.",
+    "slug": "lauku-keliukais-tarp-dvaru-nuo-antasavos-iki-salamiescio-21-km",
+    "localPath": "routes/Laukų_keliukais_tarp_dvarų_nuo_Antašavos_iki_Salamiesčio_21_km.gpx"
+  },
+  {
+    "title": "Adomynės romansas: tarp dvaro ir girios (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/adomynes-romansas-tarp-dvaro-ir-girios-17-km",
+    "thumbnail": "https://files.trektours.app/8352/conversions/01JW6C2ZRXAJPPRX2E1MXR0VDV-gallery_thumb.jpg",
+    "lat": 55.725193414445,
+    "lng": 25.304803664126,
+    "location": "Kupiškio r.",
+    "slug": "adomynes-romansas-tarp-dvaro-ir-girios-17-km",
+    "localPath": "routes/Adomynės_romansas_tarp_dvaro_ir_girios_17_km.gpx"
+  },
+  {
+    "title": "Vanago kovų takais Merkinėje (29 km)",
+    "url": "https://trektours.app/lt/marsrutas/vanago-kovu-takais-merkineje-29-km",
+    "thumbnail": "https://files.trektours.app/7984/conversions/01JT3JAA7J71SY2MY18WSAZ7CW-gallery_thumb.jpg",
+    "lat": 54.145390324392,
+    "lng": 24.231150730753,
+    "location": "Varėnos r.",
+    "slug": "vanago-kovu-takais-merkineje-29-km",
+    "localPath": "routes/Vanago_kovų_takais_Merkinėje_29_km.gpx"
+  },
+  {
+    "title": "Ten, kur Juozas Vitkus virsta Kazimieraičiu (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/ten-kur-juozas-vitkus-virsta-kazimieraiciu-11-km",
+    "thumbnail": "https://files.trektours.app/7996/conversions/01JT3M2BS6E9VKY6J6M3VEC544-gallery_thumb.jpg",
+    "lat": 53.954214406671,
+    "lng": 24.306140638553,
+    "location": "Varėnos r.",
+    "slug": "ten-kur-juozas-vitkus-virsta-kazimieraiciu-11-km",
+    "localPath": "routes/Ten_kur_Juozas_Vitkus_virsta_Kazimieraičiu_11_km.gpx"
+  },
+  {
+    "title": "Konstantino Bajerčiaus takais Alytuje (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/konstantino-bajerciaus-takais-alytuje-7-km",
+    "thumbnail": "https://files.trektours.app/8008/conversions/01JT3N4A7KP8AT349QZEH9ZFCZ-gallery_thumb.jpg",
+    "lat": 54.394210964273,
+    "lng": 24.054062596561,
+    "location": "Alytus",
+    "slug": "konstantino-bajerciaus-takais-alytuje-7-km",
+    "localPath": "routes/Konstantino_Bajerčiaus_takais_Alytuje_7_km.gpx"
+  },
+  {
+    "title": "Kazimiero Adolfo Pyplio takais Kaune (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/kazimiero-adolfo-pyplio-takais-kaune-10-km",
+    "thumbnail": "https://files.trektours.app/8020/conversions/01JT3P3ZWF9E7N576J0P77B334-gallery_thumb.jpg",
+    "lat": 54.894842238717,
+    "lng": 23.90000269336,
+    "location": "Kaunas",
+    "slug": "kazimiero-adolfo-pyplio-takais-kaune-10-km",
+    "localPath": "routes/Kazimiero_Adolfo_Pyplio_takais_Kaune_10_km.gpx"
+  },
+  {
+    "title": "Algimanto apygardos partizanų kovų takais (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/algimanto-apygardos-partizanu-kovu-takais-18-km",
+    "thumbnail": "https://files.trektours.app/8023/conversions/01JT3R1YBHY9K5HWH1BKJJ9P8X-gallery_thumb.jpg",
+    "lat": 55.690533332711,
+    "lng": 25.278392410144,
+    "location": "Anykščių r.",
+    "slug": "algimanto-apygardos-partizanu-kovu-takais-18-km",
+    "localPath": "routes/Algimanto_apygardos_partizanų_kovų_takais_18_km.gpx"
+  },
+  {
+    "title": "Dainavos apygardos partizanų kovų takais (30 km)",
+    "url": "https://trektours.app/lt/marsrutas/dainavos-apygardos-partizanu-kovu-takais-30-km",
+    "thumbnail": "https://files.trektours.app/8035/conversions/01JT3SG5RNK2J6YCYVXBKNG6KF-gallery_thumb.jpg",
+    "lat": 54.13261600803,
+    "lng": 24.508399771732,
+    "location": "Varėnos r.",
+    "slug": "dainavos-apygardos-partizanu-kovu-takais-30-km",
+    "localPath": "routes/Dainavos_apygardos_partizanų_kovų_takais_30_km.gpx"
+  },
+  {
+    "title": "Laisvės kovotojų takais (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/laisves-kovotoju-takais-17-km",
+    "thumbnail": "https://files.trektours.app/2694/conversions/IMG_20210227_124645-300x300-gallery_thumb.jpg",
+    "lat": 54.922155056553,
+    "lng": 23.566959888113,
+    "location": "Kauno r.",
+    "slug": "laisves-kovotoju-takais-17-km",
+    "localPath": "routes/Laisvės_kovotojų_takais_17_km.gpx"
+  },
+  {
+    "title": "Partizanų takais Žadeikių miške (3 km)",
+    "url": "https://trektours.app/lt/marsrutas/partizanu-takais-zadeikiu-miske-3-km",
+    "thumbnail": "https://files.trektours.app/2864/conversions/Partizanu-takais-2-300x300-gallery_thumb.jpg",
+    "lat": 55.992253096883,
+    "lng": 24.449768020235,
+    "location": "Pasvalio r.",
+    "slug": "partizanu-takais-zadeikiu-miske-3-km",
+    "localPath": "routes/Partizanų_takais_Žadeikių_miške_3_km.gpx"
+  },
+  {
+    "title": "Žalioji giria: partizanų pėdsakais (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/zalioji-giria-partizanu-pedsakais-14-km",
+    "thumbnail": "https://files.trektours.app/2782/conversions/4-300x300-gallery_thumb.jpg",
+    "lat": 55.874646613695,
+    "lng": 24.516750226983,
+    "location": "Panevėžio r.",
+    "slug": "zalioji-giria-partizanu-pedsakais-14-km",
+    "localPath": "routes/Žalioji_giria_partizanų_pėdsakais_14_km.gpx"
+  },
+  {
+    "title": "Atrask istorinį Vilijampolės rajoną ir jo apylinkes kartu su prekybos tinklu „Lidl“ (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrask-istorini-brastos-rajona-ir-jo-apylinkes-kartu-su-prekybos-tinklu-lidl-8-km",
+    "thumbnail": "https://files.trektours.app/7414/conversions/01JNHAGJN8MK1093KEHQZJ6VWG-gallery_thumb.jpg",
+    "lat": 54.908910458631,
+    "lng": 23.883689332125,
+    "location": "Kaunas",
+    "slug": "atrask-istorini-brastos-rajona-ir-jo-apylinkes-kartu-su-prekybos-tinklu-lidl-8-km",
+    "localPath": "routes/Atrask_istorinį_Vilijampolės_rajoną_ir_jo_apylinkes_kartu_su_prekybos_tinklu_Lidl_8_km.gpx"
+  },
+  {
+    "title": "Atrask istorinį Žaliakalnio rajoną ir jo apylinkes kartu su prekybos tinklu „Lidl“ (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrask-istorini-zaliakalnio-rajona-ir-jo-apylinkes-kartu-su-prekybos-tinklu-lidl-15-km",
+    "thumbnail": "https://files.trektours.app/7436/conversions/01JNK39MB7ZQVJK61CHSKSXY33-gallery_thumb.jpg",
+    "lat": 54.907230568267,
+    "lng": 23.932471934807,
+    "location": "Kaunas",
+    "slug": "atrask-istorini-zaliakalnio-rajona-ir-jo-apylinkes-kartu-su-prekybos-tinklu-lidl-15-km",
+    "localPath": "routes/Atrask_istorinį_Žaliakalnio_rajoną_ir_jo_apylinkes_kartu_su_prekybos_tinklu_Lidl_15_km.gpx"
+  },
+  {
+    "title": "Atrask Palangos paslaptis pėsčiomis! Šventoji (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrask-palangos-paslaptis-pesciomis-sventoji-15-km",
+    "thumbnail": "https://files.trektours.app/7234/conversions/01JMM8R1V6PZNZAZJ4J2J7KJ6H-gallery_thumb.jpg",
+    "lat": 56.035066856868,
+    "lng": 21.075396234304,
+    "location": "Šventoji",
+    "slug": "atrask-palangos-paslaptis-pesciomis-sventoji-15-km",
+    "localPath": "routes/Atrask_Palangos_paslaptis_pėsčiomis_Šventoji_15_km.gpx"
+  },
+  {
+    "title": "Atrask Palangos paslaptis pėsčiomis! Kunigiškės (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrask-palangos-paslaptis-pesciomis-kunigiskes-9-km",
+    "thumbnail": "https://files.trektours.app/7296/conversions/01JN3WWXE6XG3QC0GD74FC3CAA-gallery_thumb.jpg",
+    "lat": 55.963809885955,
+    "lng": 21.071617538679,
+    "location": "Kunigiškės",
+    "slug": "atrask-palangos-paslaptis-pesciomis-kunigiskes-9-km",
+    "localPath": "routes/Atrask_Palangos_paslaptis_pėsčiomis_Kunigiškės_9_km.gpx"
+  },
+  {
+    "title": "Atrask Palangos paslaptis pėsčiomis! Palanga (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrask-palangos-paslaptis-pesciomis-palanga-15-km",
+    "thumbnail": "https://files.trektours.app/7308/conversions/01JN4H6ZP5MDNM6WR88B2WQY00-gallery_thumb.jpg",
+    "lat": 55.926753164077,
+    "lng": 21.068370377926,
+    "location": "Palanga",
+    "slug": "atrask-palangos-paslaptis-pesciomis-palanga-15-km",
+    "localPath": "routes/Atrask_Palangos_paslaptis_pėsčiomis_Palanga_15_km.gpx"
+  },
+  {
+    "title": "Atrask Palangos paslaptis pėsčiomis! Nemirseta (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrask-palangos-paslaptis-pesciomis-nemirseta-10-km",
+    "thumbnail": "https://files.trektours.app/7320/conversions/01JN4K37Z2V1C74GWHTASFFA0M-gallery_thumb.jpg",
+    "lat": 55.8747963349,
+    "lng": 21.059230597705,
+    "location": "Nemirseta",
+    "slug": "atrask-palangos-paslaptis-pesciomis-nemirseta-10-km",
+    "localPath": "routes/Atrask_Palangos_paslaptis_pėsčiomis_Nemirseta_10_km.gpx"
+  },
+  {
+    "title": "Atrask Palangos paslaptis pėsčiomis! Botanikos parkas (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrask-palangos-paslaptis-pesciomis-botanikos-parkas-6-km",
+    "thumbnail": "https://files.trektours.app/7332/conversions/01JN4MRJHE3NK1S300ZWZRWGSS-gallery_thumb.jpg",
+    "lat": 55.906594411459,
+    "lng": 21.05708291493,
+    "location": "Palanga",
+    "slug": "atrask-palangos-paslaptis-pesciomis-botanikos-parkas-6-km",
+    "localPath": "routes/Atrask_Palangos_paslaptis_pėsčiomis_Botanikos_parkas_6_km.gpx"
+  },
+  {
+    "title": "Unikalios formos Perlas GO maršrutas Pavilnio regioniniame parke (3 km)",
+    "url": "https://trektours.app/lt/marsrutas/unikalios-formos-perlas-go-marsrutas-pavilnio-regioniniame-parke-3-km",
+    "thumbnail": "https://files.trektours.app/6437/conversions/01JB1N7EREHF5DJCZVQ513KE1X-gallery_thumb.jpg",
+    "lat": 54.69965067081,
+    "lng": 25.365323578881,
+    "location": "Vilnius",
+    "slug": "unikalios-formos-perlas-go-marsrutas-pavilnio-regioniniame-parke-3-km",
+    "localPath": "routes/Unikalios_formos_Perlas_GO_maršrutas_Pavilnio_regioniniame_parke_3_km.gpx"
+  },
+  {
+    "title": "Ypatingos formos Perlas GO maršrutas Panemunės šile (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/ypatingos-formos-perlas-go-marsrutas-panemunes-sile-5-km",
+    "thumbnail": "https://files.trektours.app/6446/conversions/01JB1NGSZF5R5KKZWE6VBTM134-gallery_thumb.jpg",
+    "lat": 54.884059783366,
+    "lng": 23.969213418498,
+    "location": "Kaunas",
+    "slug": "ypatingos-formos-perlas-go-marsrutas-panemunes-sile-5-km",
+    "localPath": "routes/Ypatingos_formos_Perlas_GO_maršrutas_Panemunės_šile_5_km.gpx"
+  },
+  {
+    "title": " „Lidl“ kviečia geriau pažinti Riešę bei jos apylinkes! (14km)",
+    "url": "https://trektours.app/lt/marsrutas/lidl-kviecia-geriau-pazinti-riese-bei-jos-apylinkes-14km",
+    "thumbnail": "https://files.trektours.app/6192/conversions/01J9PBKMV6VCTNNZY04MMMTP3R-gallery_thumb.jpg",
+    "lat": 54.791492582124,
+    "lng": 25.260579474057,
+    "location": "Vilnius",
+    "slug": "lidl-kviecia-geriau-pazinti-riese-bei-jos-apylinkes-14km",
+    "localPath": "routes/Lidl_kviečia_geriau_pažinti_Riešę_bei_jos_apylinkes_14km.gpx"
+  },
+  {
+    "title": "Juodkrantės iššūkis (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/juodkrantes-issukis-10-km",
+    "thumbnail": "https://files.trektours.app/5970/conversions/01J85549QZBHEYNNYRBP6X2Y11-gallery_thumb.jpg",
+    "lat": 55.546210332333,
+    "lng": 21.112328347275,
+    "location": "Neringa",
+    "slug": "juodkrantes-issukis-10-km",
+    "localPath": "routes/Juodkrantės_iššūkis_10_km.gpx"
+  },
+  {
+    "title": "Pervalkos iššūkis (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/pervalkos-issukis-11-km",
+    "thumbnail": "https://files.trektours.app/5994/conversions/01J85AFKDF77G5KNBTKFJFZ4G7-gallery_thumb.jpg",
+    "lat": 55.419079056867,
+    "lng": 21.09051603278,
+    "location": "Neringa",
+    "slug": "pervalkos-issukis-11-km",
+    "localPath": "routes/Pervalkos_iššūkis_11_km.gpx"
+  },
+  {
+    "title": "Preilos iššūkis (16 km)",
+    "url": "https://trektours.app/lt/marsrutas/preilos-issukis-16-km",
+    "thumbnail": "https://files.trektours.app/6006/conversions/01J85ARZPPE2AE40Y6VQXADV1Z-gallery_thumb.jpg",
+    "lat": 55.371962400582,
+    "lng": 21.059768102272,
+    "location": "Neringa",
+    "slug": "preilos-issukis-16-km",
+    "localPath": "routes/Preilos_iššūkis_16_km.gpx"
+  },
+  {
+    "title": "Nidos iššūkis (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/nidos-issukis-9-km",
+    "thumbnail": "https://files.trektours.app/5982/conversions/01J855S7TF7RHZ8F8HZDKESSJ5-gallery_thumb.jpg",
+    "lat": 55.302779519444,
+    "lng": 20.996143977907,
+    "location": "Neringa",
+    "slug": "nidos-issukis-9-km",
+    "localPath": "routes/Nidos_iššūkis_9_km.gpx"
+  },
+  {
+    "title": " Atraskite Galgius ir jų apylinkes su prekybos tinklu „Lidl“!  (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/atraskite-galgius-ir-ju-apylinkes-su-prekybos-tinklu-lidl-17-km",
+    "thumbnail": "https://files.trektours.app/5721/conversions/01J7JF006T6MWHMHYA1NRSDEJG-gallery_thumb.jpg",
+    "lat": 54.706044448318,
+    "lng": 25.385473803874,
+    "location": "Vilniaus r.",
+    "slug": "atraskite-galgius-ir-ju-apylinkes-su-prekybos-tinklu-lidl-17-km",
+    "localPath": "routes/Atraskite_Galgius_ir_jų_apylinkes_su_prekybos_tinklu_Lidl_17_km.gpx"
+  },
+  {
+    "title": "Pažink Bukčių pakrančių takus (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/pazink-bukciu-pakranciu-takus-7-km",
+    "thumbnail": "https://files.trektours.app/5273/conversions/01J0TT6GB3Y53HJX8MKHC6AY99-gallery_thumb.jpg",
+    "lat": 54.654608359802,
+    "lng": 25.212223465082,
+    "location": "Vilnius",
+    "slug": "pazink-bukciu-pakranciu-takus-7-km",
+    "localPath": "routes/Pažink_Bukčių_pakrančių_takus_7_km.gpx"
+  },
+  {
+    "title": "Pažink Bukčių mišką su šeima (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/pazink-bukciu-miska-su-seima-6-km",
+    "thumbnail": "https://files.trektours.app/5201/conversions/01HYWST4T1Q5S830G4V2DFFSGT-gallery_thumb.jpg",
+    "lat": 54.658390797466,
+    "lng": 25.203619447194,
+    "location": "Vilnius",
+    "slug": "pazink-bukciu-miska-su-seima-6-km",
+    "localPath": "routes/Pažink_Bukčių_mišką_su_šeima_6_km.gpx"
+  },
+  {
+    "title": "Pažink Bukčių mišką su augintiniu (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/pazink-bukciu-miska-su-augintiniu-7-km",
+    "thumbnail": "https://files.trektours.app/5200/conversions/01HYWQD4FG2V1BWA88H0Q4E4VQ-gallery_thumb.jpg",
+    "lat": 54.659792656028,
+    "lng": 25.196297984515,
+    "location": "Vilnius",
+    "slug": "pazink-bukciu-miska-su-augintiniu-7-km",
+    "localPath": "routes/Pažink_Bukčių_mišką_su_augintiniu_7_km.gpx"
+  },
+  {
+    "title": "Pažintis su marguoju Rokiškiu (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/pazintis-su-marguoju-rokiskiu-10-km",
+    "thumbnail": "https://files.trektours.app/5353/conversions/01J4Y89HJ5H8PAVSDH60PTQZX3-gallery_thumb.jpg",
+    "lat": 55.963462111318,
+    "lng": 25.589705404708,
+    "location": "Rokiškis",
+    "slug": "pazintis-su-marguoju-rokiskiu-10-km",
+    "localPath": "routes/Pažintis_su_marguoju_Rokiškiu_10_km.gpx"
+  },
+  {
+    "title": "Bukčių miško ir Neries pakrančių takais (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/bukciu-misko-ir-neries-pakranciu-takais-11-km",
+    "thumbnail": "https://files.trektours.app/5277/conversions/01J0TV3SNJW8ME6A2ZA3976BRP-gallery_thumb.jpg",
+    "lat": 54.657377498982,
+    "lng": 25.200761135446,
+    "location": "Vilnius",
+    "slug": "bukciu-misko-ir-neries-pakranciu-takais-11-km",
+    "localPath": "routes/Bukčių_miško_ir_Neries_pakrančių_takais_11_km.gpx"
+  },
+  {
+    "title": "Dideli iššūkiai Mažojoje Lietuvoje (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/dideli-issukiai-mazojoje-lietuvoje-8-km",
+    "thumbnail": "https://files.trektours.app/4873/conversions/01HS8PRMVCEJJ5STK4Y54498HB-gallery_thumb.jpg",
+    "lat": 55.795801989718,
+    "lng": 21.069633627324,
+    "location": "Klaipėdos r.",
+    "slug": "dideli-issukiai-mazojoje-lietuvoje-8-km",
+    "localPath": "routes/Dideli_iššūkiai_Mažojoje_Lietuvoje_8_km.gpx"
+  },
+  {
+    "title": "Žemaitijos gamta suteikia supergalių (3 km)",
+    "url": "https://trektours.app/lt/marsrutas/zemaitijos-gamta-suteikia-supergaliu-3-km",
+    "thumbnail": "https://files.trektours.app/4871/conversions/01HS8MMQ4W5VZ2AAHPD3WKA1FW-gallery_thumb.jpg",
+    "lat": 55.985020741401,
+    "lng": 22.939880589933,
+    "location": "Šiaulių r.",
+    "slug": "zemaitijos-gamta-suteikia-supergaliu-3-km",
+    "localPath": "routes/Žemaitijos_gamta_suteikia_supergalių_3_km.gpx"
+  },
+  {
+    "title": "LABAS’ai naršo po Vilnių (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/labasai-narso-po-vilniu-8-km",
+    "thumbnail": "https://files.trektours.app/4870/conversions/01HS8J3JSHS2ESG2KKW83B7TPP-gallery_thumb.jpg",
+    "lat": 54.67179819516,
+    "lng": 25.268954848235,
+    "location": "Vilnius",
+    "slug": "labasai-narso-po-vilniu-8-km",
+    "localPath": "routes/LABASai_naršo_po_Vilnių_8_km.gpx"
+  },
+  {
+    "title": "Po Kauną – sportininkų keliais su BITĖS 5G greičiu (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/po-kauna-sportininku-keliais-su-bites-5g-greiciu-10-km",
+    "thumbnail": "https://files.trektours.app/4868/conversions/01HS8FJESE0CKNR6GB97F97RVF-gallery_thumb.jpg",
+    "lat": 54.899645963493,
+    "lng": 23.952179853735,
+    "location": "Kaunas",
+    "slug": "po-kauna-sportininku-keliais-su-bites-5g-greiciu-10-km",
+    "localPath": "routes/Po_Kauną_sportininkų_keliais_su_BITĖS_5G_greičiu_10_km.gpx"
+  },
+  {
+    "title": "Aukštaitijoje žygiuokite kaip BITĖS Profai (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/aukstaitijoje-zygiuokite-kaip-bites-profai-11-km",
+    "thumbnail": "https://files.trektours.app/4867/conversions/01HS87VAJMNJGA2F5PJPVG1PM4-gallery_thumb.jpg",
+    "lat": 55.373365875458,
+    "lng": 25.994020858771,
+    "location": "Ignalinos r.",
+    "slug": "aukstaitijoje-zygiuokite-kaip-bites-profai-11-km",
+    "localPath": "routes/Aukštaitijoje_žygiuokite_kaip_BITĖS_Profai_11_km.gpx"
+  },
+  {
+    "title": "Trail Masters: Pirmoji pažintis su Ukmerge (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/pirmoji-pazintis-su-ukmerge-6-km",
+    "thumbnail": "https://files.trektours.app/3471/conversions/TM-solo-ukmerges-route-2-300x300-gallery_thumb.jpg",
+    "lat": 55.246034530769,
+    "lng": 24.755466052071,
+    "location": "Ukmergė",
+    "slug": "pirmoji-pazintis-su-ukmerge-6-km",
+    "localPath": "routes/Trail_Masters_Pirmoji_pažintis_su_Ukmerge_6_km.gpx"
+  },
+  {
+    "title": "Trail Masters: Nuo Panevėžio iki Velžio (15 KM)",
+    "url": "https://trektours.app/lt/marsrutas/nuo-panevezio-iki-velzio-15-km",
+    "thumbnail": "https://files.trektours.app/3264/conversions/IMG_20230501_152845-3-300x300-gallery_thumb.jpg",
+    "lat": 55.706012121359,
+    "lng": 24.405758214705,
+    "location": "Panevėžys",
+    "slug": "nuo-panevezio-iki-velzio-15-km",
+    "localPath": "routes/Trail_Masters_Nuo_Panevėžio_iki_Velžio_15_KM.gpx"
+  },
+  {
+    "title": "Trail Masters: Pajūrio pelkėmis ir miškais link Kalotės ežero (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/pajurio-pelkemis-ir-miskais-link-kalotes-ezero-9-km",
+    "thumbnail": "https://files.trektours.app/2734/conversions/DSC_3232-min-300x300-gallery_thumb.jpg",
+    "lat": 55.781187220409,
+    "lng": 21.095621072415,
+    "location": "Klaipėda",
+    "slug": "pajurio-pelkemis-ir-miskais-link-kalotes-ezero-9-km",
+    "localPath": "routes/Trail_Masters_Pajūrio_pelkėmis_ir_miškais_link_Kalotės_ežero_9_km.gpx"
+  },
+  {
+    "title": "Trail Masters: Šeškinės šlaitų takais (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/seskines-slaitu-takais-7-km",
+    "thumbnail": "https://files.trektours.app/2577/conversions/IMG_20200526_102918-300x300-gallery_thumb.jpg",
+    "lat": 54.722464606216,
+    "lng": 25.262092628525,
+    "location": "Vilnius",
+    "slug": "seskines-slaitu-takais-7-km",
+    "localPath": "routes/Trail_Masters_Šeškinės_šlaitų_takais_7_km.gpx"
+  },
+  {
+    "title": "Trail Masters: Aleksoto žygis (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/aleksoto-zygis-10-km",
+    "thumbnail": "https://files.trektours.app/3283/conversions/IMG_8415-1-300x300-gallery_thumb.jpg",
+    "lat": 54.88343992509,
+    "lng": 23.874185660886,
+    "location": "Kaunas",
+    "slug": "aleksoto-zygis-10-km",
+    "localPath": "routes/Trail_Masters_Aleksoto_žygis_10_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą x Orijus Gasanovas | Naujamiestis (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/iseik-i-kiema-su-orijumi-gasanovu-naujamiestis-10-km",
+    "thumbnail": "https://files.trektours.app/3338/conversions/Orijus-ateik-300x300-gallery_thumb.jpg",
+    "lat": 54.674474077795,
+    "lng": 25.271833833984,
+    "location": "Vilnius",
+    "slug": "iseik-i-kiema-su-orijumi-gasanovu-naujamiestis-10-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_x_Orijus_Gasanovas_Naujamiestis_10_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą x Gabija Siurbytė | Antakalnis (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/iseik-i-kiema-su-gabija-siurbyte-antakalnis-6-km",
+    "thumbnail": "https://files.trektours.app/3340/conversions/Gabija-ateik-300x300-gallery_thumb.jpg",
+    "lat": 54.696036345327,
+    "lng": 25.316703801162,
+    "location": "Vilnius",
+    "slug": "iseik-i-kiema-su-gabija-siurbyte-antakalnis-6-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_x_Gabija_Siurbytė_Antakalnis_6_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą x Elena Krukonytė | Fabijoniškės (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/iseik-i-kiema-su-elena-krukonyte-fabijoniskes-8-km",
+    "thumbnail": "https://files.trektours.app/3334/conversions/Elena-ateik-300x300-gallery_thumb.jpg",
+    "lat": 54.730043015004,
+    "lng": 25.251466040841,
+    "location": "Vilnius",
+    "slug": "iseik-i-kiema-su-elena-krukonyte-fabijoniskes-8-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_x_Elena_Krukonytė_Fabijoniškės_8_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą x Laurynas Jukna | Grigiškės (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/iseik-i-kiema-su-laurynu-jukna-grigiskes-10-km",
+    "thumbnail": "https://files.trektours.app/3345/conversions/Laurynas-ateik-300x300-gallery_thumb.jpg",
+    "lat": 54.664721146245,
+    "lng": 25.096709943627,
+    "location": "Vilnius",
+    "slug": "iseik-i-kiema-su-laurynu-jukna-grigiskes-10-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_x_Laurynas_Jukna_Grigiškės_10_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą x Laumė Ieva | Užupis (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/iseik-i-kiema-su-ieva-laume-uzupis-5-km",
+    "thumbnail": "https://files.trektours.app/3344/conversions/Laume-Ieva-ateik-300x300-gallery_thumb.jpg",
+    "lat": 54.682017896721,
+    "lng": 25.301163969329,
+    "location": "Vilnius",
+    "slug": "iseik-i-kiema-su-ieva-laume-uzupis-5-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_x_Laumė_Ieva_Užupis_5_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą x Julija Janus | Naujamiestis (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/iseik-i-kiema-su-julia-janus-naujamiestis-8-km",
+    "thumbnail": "https://files.trektours.app/3336/conversions/Julija-ateik-300x300-gallery_thumb.jpg",
+    "lat": 54.678873803286,
+    "lng": 25.270957965916,
+    "location": "Vilnius",
+    "slug": "iseik-i-kiema-su-julia-janus-naujamiestis-8-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_x_Julija_Janus_Naujamiestis_8_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą x Gabrielė Urbonaitė | Lazdynai (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/iseik-i-kiema-su-gabriele-urbonaite-lazdynai-7-km",
+    "thumbnail": "https://files.trektours.app/3343/conversions/Gabriele-ateik-300x300-gallery_thumb.jpg",
+    "lat": 54.679493263136,
+    "lng": 25.212678072618,
+    "location": "Vilnius",
+    "slug": "iseik-i-kiema-su-gabriele-urbonaite-lazdynai-7-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_x_Gabrielė_Urbonaitė_Lazdynai_7_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą x Ūla ir Aistė | Centras (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/iseik-i-kiema-su-ula-ir-aiste-centras-6-km",
+    "thumbnail": "https://files.trektours.app/3330/conversions/Ula-ir-Aiste-ateik-300x300-gallery_thumb.jpg",
+    "lat": 54.687479068094,
+    "lng": 25.274810728615,
+    "location": "Vilnius",
+    "slug": "iseik-i-kiema-su-ula-ir-aiste-centras-6-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_x_Ūla_ir_Aistė_Centras_6_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą | Šeškinės kalvos (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/ateik-i-mano-kiema-seskines-kalvos-5-km",
+    "thumbnail": "https://files.trektours.app/3399/conversions/IMG_20230806_134632-300x300-gallery_thumb.jpg",
+    "lat": 54.711038091098,
+    "lng": 25.263994191069,
+    "location": "Vilnius",
+    "slug": "ateik-i-mano-kiema-seskines-kalvos-5-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_Šeškinės_kalvos_5_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą | Viršuliškės (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/ateik-i-mano-kiema-virsuliskes-4-km",
+    "thumbnail": "https://files.trektours.app/3398/conversions/IMG_20230806_172639-300x300-gallery_thumb.jpg",
+    "lat": 54.703939102136,
+    "lng": 25.242501449803,
+    "location": "Vilnius",
+    "slug": "ateik-i-mano-kiema-virsuliskes-4-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_Viršuliškės_4_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą | Burbiškės (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/ateik-i-mano-kiema-burbiskes-6-km",
+    "thumbnail": "https://files.trektours.app/3397/conversions/IMG_20230803_194203-300x300-gallery_thumb.jpg",
+    "lat": 54.650962977518,
+    "lng": 25.258222999233,
+    "location": "Vilnius",
+    "slug": "ateik-i-mano-kiema-burbiskes-6-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_Burbiškės_6_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą | Naujininkai (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/ateik-i-mano-kiema-naujininkai-6-km",
+    "thumbnail": "https://files.trektours.app/3395/conversions/IMG_20230808_185042-300x300-gallery_thumb.jpg",
+    "lat": 54.661971408361,
+    "lng": 25.286296792743,
+    "location": "Vilnius",
+    "slug": "ateik-i-mano-kiema-naujininkai-6-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_Naujininkai_6_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą | Paupys (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/ateik-i-mano-kiema-paupys-6-km",
+    "thumbnail": "https://files.trektours.app/3394/conversions/IMG_20230720_142626-300x300-gallery_thumb.jpg",
+    "lat": 54.676037258192,
+    "lng": 25.314419560899,
+    "location": "Vilnius",
+    "slug": "ateik-i-mano-kiema-paupys-6-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_Paupys_6_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą | Žirmūnai (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/ateik-i-mano-kiema-zirmunai-6-km",
+    "thumbnail": "https://files.trektours.app/3392/conversions/IMG_20230802_161900-300x300-gallery_thumb.jpg",
+    "lat": 54.717259714723,
+    "lng": 25.311315619777,
+    "location": "Vilnius",
+    "slug": "ateik-i-mano-kiema-zirmunai-6-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_Žirmūnai_6_km.gpx"
+  },
+  {
+    "title": "Ateik į mano kiemą | Antakalnis (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/ateik-i-mano-kiema-antakalnis-5-km",
+    "thumbnail": "https://files.trektours.app/3389/conversions/IMG_20230725_202545-300x300-gallery_thumb.jpg",
+    "lat": 54.711503093452,
+    "lng": 25.330082824272,
+    "location": "Vilnius",
+    "slug": "ateik-i-mano-kiema-antakalnis-5-km",
+    "localPath": "routes/Ateik_į_mano_kiemą_Antakalnis_5_km.gpx"
+  },
+  {
+    "title": "Vilnius – 700 metų jaunas! Pasivaikščiojimas su Gjensidige (12 km)",
+    "url": "https://trektours.app/lt/marsrutas/vilnius-700-metu-jaunas-12-km",
+    "thumbnail": "https://files.trektours.app/3171/conversions/gjense700Vln-4-300x300-gallery_thumb.jpg",
+    "lat": 54.68686337666,
+    "lng": 25.277291244649,
+    "location": "Vilnius",
+    "slug": "vilnius-700-metu-jaunas-12-km",
+    "localPath": "routes/Vilnius_700_metų_jaunas_Pasivaikščiojimas_su_Gjensidige_12_km.gpx"
+  },
+  {
+    "title": "Kamšos miško pažintinis žygis (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/kamsos-misko-pazintinis-zygis-4-km",
+    "thumbnail": "https://files.trektours.app/3294/conversions/IMG_8582-300x300-gallery_thumb.jpg",
+    "lat": 54.900082612134,
+    "lng": 23.82469739191,
+    "location": "Kaunas",
+    "slug": "kamsos-misko-pazintinis-zygis-4-km",
+    "localPath": "routes/Kamšos_miško_pažintinis_žygis_4_km.gpx"
+  },
+  {
+    "title": "Raudondvario dvaro pažinimo takais (3 km)",
+    "url": "https://trektours.app/lt/marsrutas/raudondvario-dvaro-pazinimo-takais-3-km",
+    "thumbnail": "https://files.trektours.app/3290/conversions/IMG_8563-1-300x300-gallery_thumb.jpg",
+    "lat": 54.945618277099,
+    "lng": 23.782787226874,
+    "location": "Kauno r.",
+    "slug": "raudondvario-dvaro-pazinimo-takais-3-km",
+    "localPath": "routes/Raudondvario_dvaro_pažinimo_takais_3_km.gpx"
+  },
+  {
+    "title": "Pažintis su Freda (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/pazintis-su-freda-9-km",
+    "thumbnail": "https://files.trektours.app/3289/conversions/IMG_8481-1-300x300-gallery_thumb.jpg",
+    "lat": 54.864014971796,
+    "lng": 23.915052818364,
+    "location": "Kaunas",
+    "slug": "pazintis-su-freda-9-km",
+    "localPath": "routes/Pažintis_su_Freda_9_km.gpx"
+  },
+  {
+    "title": "Į pasimatymą su stumbrais (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/stumbru-takais-17-km",
+    "thumbnail": "https://files.trektours.app/3270/conversions/20210606_142136-300x300-gallery_thumb.jpg",
+    "lat": 55.554702713726,
+    "lng": 24.189201882691,
+    "location": "Panevėžio r.",
+    "slug": "stumbru-takais-17-km",
+    "localPath": "routes/Į_pasimatymą_su_stumbrais_17_km.gpx"
+  },
+  {
+    "title": "Rambyno panoramų medžioklė (25 km)",
+    "url": "https://trektours.app/lt/marsrutas/rambyno-panoramu-medziokle-25-km",
+    "thumbnail": "https://files.trektours.app/3273/conversions/20210523_133311-300x300-gallery_thumb.jpg",
+    "lat": 55.063238715594,
+    "lng": 22.067027942928,
+    "location": "Pagėgiai",
+    "slug": "rambyno-panoramu-medziokle-25-km",
+    "localPath": "routes/Rambyno_panoramų_medžioklė_25_km.gpx"
+  },
+  {
+    "title": "Rambyno regioninio parko takais (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/rambyno-regioninio-parko-takais-9-km",
+    "thumbnail": "https://files.trektours.app/3272/conversions/IMG_20210523_173948-300x300-gallery_thumb.jpg",
+    "lat": 55.045835710777,
+    "lng": 22.101951014473,
+    "location": "Pagėgiai",
+    "slug": "rambyno-regioninio-parko-takais-9-km",
+    "localPath": "routes/Rambyno_regioninio_parko_takais_9_km.gpx"
+  },
+  {
+    "title": "Ežerų apsupti tarp Aiseto ir Galuonio (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/tarp-aiseto-ir-galuonio-17-km",
+    "thumbnail": "https://files.trektours.app/3271/conversions/20210523_163436-300x300-gallery_thumb.jpg",
+    "lat": 55.329715938016,
+    "lng": 25.772512010957,
+    "location": "Utenos r.",
+    "slug": "tarp-aiseto-ir-galuonio-17-km",
+    "localPath": "routes/Ežerų_apsupti_tarp_Aiseto_ir_Galuonio_17_km.gpx"
+  },
+  {
+    "title": "Nevėžis ir industrinis Panevėžis (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/nevezis-ir-industrinis-panevezis-9-km",
+    "thumbnail": "https://files.trektours.app/3269/conversions/IMG_20230410_124541-300x300-gallery_thumb.jpg",
+    "lat": 55.740717355382,
+    "lng": 24.340428126102,
+    "location": "Panevėžys",
+    "slug": "nevezis-ir-industrinis-panevezis-9-km",
+    "localPath": "routes/Nevėžis_ir_industrinis_Panevėžis_9_km.gpx"
+  },
+  {
+    "title": "Pasivaikščiojimas šiauriniame Panevėžyje (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/pasivaiksciojimas-siauriniame-panevezyje-9-km",
+    "thumbnail": "https://files.trektours.app/3265/conversions/DSC_4489-300x300-gallery_thumb.jpg",
+    "lat": 55.753886236776,
+    "lng": 24.342057443876,
+    "location": "Panevėžys",
+    "slug": "pasivaiksciojimas-siauriniame-panevezyje-9-km",
+    "localPath": "routes/Pasivaikščiojimas_šiauriniame_Panevėžyje_9_km.gpx"
+  },
+  {
+    "title": "Veprių krašte: praeities ir dabarties pėdsakais (34 km)",
+    "url": "https://trektours.app/lt/marsrutas/vepriu-kraste-praeities-ir-dabarties-pedsakais-34-km",
+    "thumbnail": "https://files.trektours.app/3226/conversions/244-Vepriai-4-300x300-gallery_thumb.jpg",
+    "lat": 55.128316934689,
+    "lng": 24.548309974977,
+    "location": "Ukmergės r.",
+    "slug": "vepriu-kraste-praeities-ir-dabarties-pedsakais-34-km",
+    "localPath": "routes/Veprių_krašte_praeities_ir_dabarties_pėdsakais_34_km.gpx"
+  },
+  {
+    "title": "Pažintis su Varputėnais: gražiausių dvarų ir panoramų paieškos (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/pazintis-su-varputenais-graziausiu-dvaru-ir-panoramu-paieskos-13-km",
+    "thumbnail": "https://files.trektours.app/3239/conversions/Varputenai-solo-1-300x300-gallery_thumb.jpg",
+    "lat": 55.883947529903,
+    "lng": 22.853049781423,
+    "location": "Šiaulių r.",
+    "slug": "pazintis-su-varputenais-graziausiu-dvaru-ir-panoramu-paieskos-13-km",
+    "localPath": "routes/Pažintis_su_Varputėnais_gražiausių_dvarų_ir_panoramų_paieškos_13_km.gpx"
+  },
+  {
+    "title": "Paežerių ežero ir jo krantų lobiai (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/paezeriu-ezero-ir-jo-krantu-lobiai-18-km",
+    "thumbnail": "https://files.trektours.app/3237/conversions/6-300x300-gallery_thumb.jpg",
+    "lat": 55.943712965947,
+    "lng": 22.804807380224,
+    "location": "Šiaulių r.",
+    "slug": "paezeriu-ezero-ir-jo-krantu-lobiai-18-km",
+    "localPath": "routes/Paežerių_ežero_ir_jo_krantų_lobiai_18_km.gpx"
+  },
+  {
+    "title": "Į Kuršėnus, bet ne vyniotinio (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/i-kursenus-bet-ne-vyniotinio-14-km",
+    "thumbnail": "https://files.trektours.app/3236/conversions/Kursenai-solo-4-300x300-gallery_thumb.jpg",
+    "lat": 55.985498752027,
+    "lng": 22.942864851174,
+    "location": "Šiaulių r.",
+    "slug": "i-kursenus-bet-ne-vyniotinio-14-km",
+    "localPath": "routes/Į_Kuršėnus_bet_ne_vyniotinio_14_km.gpx"
+  },
+  {
+    "title": "Joniškis: žiupsnis istorijos ir saujelė gamtos (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/joniskis-ziupsnis-istorijos-ir-saujele-gamtos-8-km",
+    "thumbnail": "https://files.trektours.app/3133/conversions/249-Joniskis-2-300x300-gallery_thumb.jpg",
+    "lat": 56.24641851002,
+    "lng": 23.609019345334,
+    "location": "Joniškio r.",
+    "slug": "joniskis-ziupsnis-istorijos-ir-saujele-gamtos-8-km",
+    "localPath": "routes/Joniškis_žiupsnis_istorijos_ir_saujelė_gamtos_8_km.gpx"
+  },
+  {
+    "title": "Poilsiui nuo miesto šurmulio Žagarės girioje (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/poilsiui-nuo-miesto-surmulio-zagares-girioje-14-km",
+    "thumbnail": "https://files.trektours.app/3131/conversions/248-Zagares-giria-3-300x300-gallery_thumb.jpg",
+    "lat": 56.290350525839,
+    "lng": 23.223658214884,
+    "location": "Joniškio r.",
+    "slug": "poilsiui-nuo-miesto-surmulio-zagares-girioje-14-km",
+    "localPath": "routes/Poilsiui_nuo_miesto_šurmulio_Žagarės_girioje_14_km.gpx"
+  },
+  {
+    "title": "Žagarė: daugiau, nei tik vyšnios (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/zagare-daugiau-nei-tik-vysnios-10-km",
+    "thumbnail": "https://files.trektours.app/3129/conversions/247-Zagares-miestelis-3-300x300-gallery_thumb.jpg",
+    "lat": 56.359935049423,
+    "lng": 23.25132702538,
+    "location": "Joniškio r.",
+    "slug": "zagare-daugiau-nei-tik-vysnios-10-km",
+    "localPath": "routes/Žagarė_daugiau_nei_tik_vyšnios_10_km.gpx"
+  },
+  {
+    "title": "Pažintis su Kazlų Rūda ir Ąžuolų Būda (24 km)",
+    "url": "https://trektours.app/lt/marsrutas/pazintis-su-kazlu-ruda-ir-azuolu-buda-24-km",
+    "thumbnail": "https://files.trektours.app/3123/conversions/246-kazlu-ruda-2-300x300-gallery_thumb.jpg",
+    "lat": 54.734158879058,
+    "lng": 23.52784257116,
+    "location": "Kazlų Rūda",
+    "slug": "pazintis-su-kazlu-ruda-ir-azuolu-buda-24-km",
+    "localPath": "routes/Pažintis_su_Kazlų_Rūda_ir_Ąžuolų_Būda_24_km.gpx"
+  },
+  {
+    "title": "Pasivaikščiojimas tėveliams ir vaikams Klaipėdoje (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/pasivaiksciojimas-teveliams-ir-vaikams-klaipedoje-4-km",
+    "thumbnail": "https://files.trektours.app/9854/conversions/01K9VWX2382CAJTW7V32YDP53Y-gallery_thumb.jpg",
+    "lat": 55.728089057735,
+    "lng": 21.117038680452,
+    "location": "Klaipėda",
+    "slug": "pasivaiksciojimas-teveliams-ir-vaikams-klaipedoje-4-km",
+    "localPath": "routes/Pasivaikščiojimas_tėveliams_ir_vaikams_Klaipėdoje_4_km.gpx"
+  },
+  {
+    "title": "Pasivaikščiojimas tėveliams ir vaikams Kaune (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/pasivaiksciojimas-teveliams-ir-vaikams-kaune-4-km",
+    "thumbnail": "https://files.trektours.app/9842/conversions/01K9VW9KAWTTM920BYRNRQVN5J-gallery_thumb.jpg",
+    "lat": 54.898651516779,
+    "lng": 23.942926551538,
+    "location": "Kaunas",
+    "slug": "pasivaiksciojimas-teveliams-ir-vaikams-kaune-4-km",
+    "localPath": "routes/Pasivaikščiojimas_tėveliams_ir_vaikams_Kaune_4_km.gpx"
+  },
+  {
+    "title": "Pasivaikščiojimas tėveliams ir vaikams Vilniuje (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/lupilu-seimos-takas-zveryne-4-km",
+    "thumbnail": "https://files.trektours.app/9866/conversions/01K9VXFHT144NRKPH56C25GDYV-gallery_thumb.jpg",
+    "lat": 54.689187137983,
+    "lng": 25.24972145555,
+    "location": "Vilnius",
+    "slug": "lupilu-seimos-takas-zveryne-4-km",
+    "localPath": "routes/Pasivaikščiojimas_tėveliams_ir_vaikams_Vilniuje_4_km.gpx"
+  },
+  {
+    "title": "Žygiuoti - tai sportuoti! Jonava (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/zygiuoti-tai-sportuoti-jonava-6-km",
+    "thumbnail": "https://files.trektours.app/3091/conversions/Joanava-6km-300x300-gallery_thumb.jpg",
+    "lat": 55.074813135028,
+    "lng": 24.271415314294,
+    "location": "Jonava",
+    "slug": "zygiuoti-tai-sportuoti-jonava-6-km",
+    "localPath": "routes/Žygiuoti_-_tai_sportuoti_Jonava_6_km.gpx"
+  },
+  {
+    "title": "Žygiuoti - tai sportuoti! Jonava (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/zygiuoti-tai-sportuoti-jonava-13-km",
+    "thumbnail": "https://files.trektours.app/3093/conversions/Jonava-13km-300x300-gallery_thumb.jpg",
+    "lat": 55.078855780315,
+    "lng": 24.279612947427,
+    "location": "Jonava",
+    "slug": "zygiuoti-tai-sportuoti-jonava-13-km",
+    "localPath": "routes/Žygiuoti_-_tai_sportuoti_Jonava_13_km.gpx"
+  },
+  {
+    "title": "Žygiuoti - tai sportuoti! Tauragė (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/zygiuoti-tai-sportuoti-taurage-14-km",
+    "thumbnail": "https://files.trektours.app/3099/conversions/taurage-14km-300x300-gallery_thumb.jpg",
+    "lat": 55.245837557395,
+    "lng": 22.271705229593,
+    "location": "Tauragė",
+    "slug": "zygiuoti-tai-sportuoti-taurage-14-km",
+    "localPath": "routes/Žygiuoti_-_tai_sportuoti_Tauragė_14_km.gpx"
+  },
+  {
+    "title": "Žygiuoti - tai sportuoti! Tauragė (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/zygiuoti-tai-sportuoti-taurage-6-km",
+    "thumbnail": "https://files.trektours.app/3097/conversions/Taurage-6km-300x300-gallery_thumb.jpg",
+    "lat": 55.249988600273,
+    "lng": 22.279534161408,
+    "location": "Tauragė",
+    "slug": "zygiuoti-tai-sportuoti-taurage-6-km",
+    "localPath": "routes/Žygiuoti_-_tai_sportuoti_Tauragė_6_km.gpx"
+  },
+  {
+    "title": "Žigiuoti - tai sportuoti! Šiauliai (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/zigiuoti-tai-sportuoti-siauliai-13-km",
+    "thumbnail": "https://files.trektours.app/3096/conversions/Siauliai-13km-300x300-gallery_thumb.jpg",
+    "lat": 55.933760320369,
+    "lng": 23.33718715078,
+    "location": "Šiauliai",
+    "slug": "zigiuoti-tai-sportuoti-siauliai-13-km",
+    "localPath": "routes/Žigiuoti_-_tai_sportuoti_Šiauliai_13_km.gpx"
+  },
+  {
+    "title": "Žigiuoti - tai sportuoti! Šiauliai (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/zigiuoti-tai-sportuoti-siauliai-7-km",
+    "thumbnail": "https://files.trektours.app/3094/conversions/Siauliai-7km-300x300-gallery_thumb.jpg",
+    "lat": 55.932394144323,
+    "lng": 23.327182564218,
+    "location": "Šiauliai",
+    "slug": "zigiuoti-tai-sportuoti-siauliai-7-km",
+    "localPath": "routes/Žigiuoti_-_tai_sportuoti_Šiauliai_7_km.gpx"
+  },
+  {
+    "title": "Žygiuoti - tai sportuoti! Prienai (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/zygiuoti-tai-sportuoti-prienai-14-km",
+    "thumbnail": "https://files.trektours.app/3090/conversions/Prienai-14km-300x300-gallery_thumb.jpg",
+    "lat": 54.632822673802,
+    "lng": 23.978473999146,
+    "location": "Prienų r.",
+    "slug": "zygiuoti-tai-sportuoti-prienai-14-km",
+    "localPath": "routes/Žygiuoti_-_tai_sportuoti_Prienai_14_km.gpx"
+  },
+  {
+    "title": "Žygiuoti - tai sportuoti! Prienai (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/zygiuoti-tai-sportuoti-prienai-6-km",
+    "thumbnail": "https://files.trektours.app/3088/conversions/Prienai-6km-300x300-gallery_thumb.jpg",
+    "lat": 54.633500513909,
+    "lng": 23.957854791465,
+    "location": "Prienų r.",
+    "slug": "zygiuoti-tai-sportuoti-prienai-6-km",
+    "localPath": "routes/Žygiuoti_-_tai_sportuoti_Prienai_6_km.gpx"
+  },
+  {
+    "title": "Miško takeliais nuo Fabijoniškių iki Bajorų (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/nuo-fabijoniskiu-iki-bajoru-5km",
+    "thumbnail": "https://files.trektours.app/2800/conversions/197-Visoriai-su-logo-4-300x300-gallery_thumb.jpg",
+    "lat": 54.741367373762,
+    "lng": 25.242407664765,
+    "location": "Vilnius",
+    "slug": "nuo-fabijoniskiu-iki-bajoru-5km",
+    "localPath": "routes/Miško_takeliais_nuo_Fabijoniškių_iki_Bajorų_5_km.gpx"
+  },
+  {
+    "title": "Lydimi geležinkelio garsų tarp Egliškių ir Mickūnų (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/tarp-egliskiu-ir-mickunu-6-km",
+    "thumbnail": "https://files.trektours.app/2565/conversions/Copy-of-IMG_20200509_162833-300x300-gallery_thumb.jpg",
+    "lat": 54.722995194262,
+    "lng": 25.488799363093,
+    "location": "Vilniaus r.",
+    "slug": "tarp-egliskiu-ir-mickunu-6-km",
+    "localPath": "routes/Lydimi_geležinkelio_garsų_tarp_Egliškių_ir_Mickūnų_6_km.gpx"
+  },
+  {
+    "title": "Kalvotas Kauno iššūkis (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/kalvotas-kauno-issukis-13-km",
+    "thumbnail": "https://files.trektours.app/3011/conversions/3-300x300-gallery_thumb.jpg",
+    "lat": 54.894486581867,
+    "lng": 23.948831877107,
+    "location": "Kaunas",
+    "slug": "kalvotas-kauno-issukis-13-km",
+    "localPath": "routes/Kalvotas_Kauno_iššūkis_13_km.gpx"
+  },
+  {
+    "title": "Neskubant Lampėdžių pakrantėmis ir Romainių ąžuolyne (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/neskubant-lampedziu-pakrantemis-ir-romainiu-azuolyne-13-km",
+    "thumbnail": "https://files.trektours.app/2990/conversions/230-L-Lampedziai-13km-4-300x300-gallery_thumb.jpg",
+    "lat": 54.921799415457,
+    "lng": 23.81400506149,
+    "location": "Kaunas",
+    "slug": "neskubant-lampedziu-pakrantemis-ir-romainiu-azuolyne-13-km",
+    "localPath": "routes/Neskubant_Lampėdžių_pakrantėmis_ir_Romainių_ąžuolyne_13_km.gpx"
+  },
+  {
+    "title": "Šeimos takas Panemunės šile (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/seimos-takas-panemunes-sile-4-km",
+    "thumbnail": "https://files.trektours.app/2527/conversions/220-Kauans-su-vaikais-1-300x300-gallery_thumb.jpg",
+    "lat": 54.880805552147,
+    "lng": 23.964647495572,
+    "location": "Kaunas",
+    "slug": "seimos-takas-panemunes-sile-4-km",
+    "localPath": "routes/Šeimos_takas_Panemunės_šile_4_km.gpx"
+  },
+  {
+    "title": "Medininkų istorijos ženklais (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/medininku-istorijos-zenklais-8-km",
+    "thumbnail": "https://files.trektours.app/2519/conversions/JON_6364-300x300-gallery_thumb.jpg",
+    "lat": 54.52990009882,
+    "lng": 25.637036016636,
+    "location": "Vilniaus r.",
+    "slug": "medininku-istorijos-zenklais-8-km",
+    "localPath": "routes/Medininkų_istorijos_ženklais_10_km.gpx"
+  },
+  {
+    "title": "Moliūnų miško ir Žalios girios takais (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/moliunu-misko-ir-zalios-girios-takais-19-km",
+    "thumbnail": "https://files.trektours.app/2866/conversions/Moliunai-apylinkes-3-300x300-gallery_thumb.jpg",
+    "lat": 55.920210462337,
+    "lng": 24.575067561353,
+    "location": "Pasvalio r.",
+    "slug": "moliunu-misko-ir-zalios-girios-takais-19-km",
+    "localPath": "routes/Moliūnų_miško_ir_Žalios_girios_takais_19_km.gpx"
+  },
+  {
+    "title": "Moliūnų apylinkių takais (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/moliunu-apylinkiu-takais-18-km",
+    "thumbnail": "https://files.trektours.app/2500/conversions/Moliunai-kaimas-1-300x300-gallery_thumb.jpg",
+    "lat": 55.924636133385,
+    "lng": 24.485592553898,
+    "location": "Pasvalio r.",
+    "slug": "moliunu-apylinkiu-takais-18-km",
+    "localPath": "routes/Moliūnų_apylinkių_takais_18_km.gpx"
+  },
+  {
+    "title": "Žiniuonės E. Šimkūnaitės takais Tauragnuose (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/ziniuones-e-simkunaites-takais-tauragnuose-9-km",
+    "thumbnail": "https://files.trektours.app/2831/conversions/Tauragnai-Simkunaites-4-300x300-gallery_thumb.jpg",
+    "lat": 55.447150746196,
+    "lng": 25.80224576047,
+    "location": "Utenos r.",
+    "slug": "ziniuones-e-simkunaites-takais-tauragnuose-9-km",
+    "localPath": "routes/Žiniuonės_E._Šimkūnaitės_takais_Tauragnuose_9_km.gpx"
+  },
+  {
+    "title": "Saldutiškis: Jaloveckių paveldas (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/saldutiskis-jaloveckiu-paveldas-10-km",
+    "thumbnail": "https://files.trektours.app/2830/conversions/Saldutiskis-5-300x300-gallery_thumb.jpg",
+    "lat": 55.351318143117,
+    "lng": 25.816335938677,
+    "location": "Utenos r.",
+    "slug": "saldutiskis-jaloveckiu-paveldas-10-km",
+    "localPath": "routes/Saldutiškis_Jaloveckių_paveldas_10_km.gpx"
+  },
+  {
+    "title": "Kazio Pakšto vaikystės keliais Užpaliuose (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/kazio-paksto-vaikystes-keliais-uzpaliuose-19-km",
+    "thumbnail": "https://files.trektours.app/2863/conversions/Uzpaliai-3-300x300-gallery_thumb.jpg",
+    "lat": 55.632553701297,
+    "lng": 25.615069553059,
+    "location": "Utenos r.",
+    "slug": "kazio-paksto-vaikystes-keliais-uzpaliuose-19-km",
+    "localPath": "routes/Kazio_Pakšto_vaikystės_keliais_Užpaliuose_19_km.gpx"
+  },
+  {
+    "title": "Gražiausio vaizdo į Luką beieškant (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/graziausio-vaizdo-i-luka-beieskant-7-km",
+    "thumbnail": "https://files.trektours.app/2861/conversions/20220715_194618-300x300-gallery_thumb.jpg",
+    "lat": 54.637411585905,
+    "lng": 24.942971664708,
+    "location": "Trakų r.",
+    "slug": "graziausio-vaizdo-i-luka-beieskant-7-km",
+    "localPath": "routes/Gražiausio_vaizdo_į_Luką_beieškant_7_km.gpx"
+  },
+  {
+    "title": "Laukiniais Paversekio keliukais (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/laukiniais-paversekio-keliukais-15-km",
+    "thumbnail": "https://files.trektours.app/2827/conversions/Paverseka-2-300x300-gallery_thumb.jpg",
+    "lat": 54.251299398921,
+    "lng": 24.839380805847,
+    "location": "Šalčininkų r.",
+    "slug": "laukiniais-paversekio-keliukais-15-km",
+    "localPath": "routes/Laukiniais_Paversekio_keliukais_15_km.gpx"
+  },
+  {
+    "title": "Ilgasis sveikatos takas (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/ilgasis-sveikatos-takas-13km",
+    "thumbnail": "https://files.trektours.app/2825/conversions/sujungtas-3-300x300-gallery_thumb.jpg",
+    "lat": 55.789316129502,
+    "lng": 21.083868921164,
+    "location": "Klaipėdos r.",
+    "slug": "ilgasis-sveikatos-takas-13km",
+    "localPath": "routes/Ilgasis_sveikatos_takas_13_km.gpx"
+  },
+  {
+    "title": "„Didžiosios Svejonės“ sveikatos takas (3 km)",
+    "url": "https://trektours.app/lt/marsrutas/zaliasis-sveikatos-takas-3-km",
+    "thumbnail": "https://files.trektours.app/2824/conversions/Untitled-design-20-300x300-gallery_thumb.jpg",
+    "lat": 55.782407775691,
+    "lng": 21.112384496888,
+    "location": "Klaipėdos r.",
+    "slug": "zaliasis-sveikatos-takas-3-km",
+    "localPath": "routes/Didžiosios_Svejonės_sveikatos_takas_3_km.gpx"
+  },
+  {
+    "title": "Kalotės sveikatos takas (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/melynasis-sveikatos-takas-5-km-copy",
+    "thumbnail": "https://files.trektours.app/2823/conversions/Untitled-design-21-1-300x300-gallery_thumb.jpg",
+    "lat": 55.779680413646,
+    "lng": 21.086990325375,
+    "location": "Klaipėdos r.",
+    "slug": "melynasis-sveikatos-takas-5-km-copy",
+    "localPath": "routes/Kalotės_sveikatos_takas_5_km.gpx"
+  },
+  {
+    "title": "Karklės sveikatos takas (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/raudonasis-sveikatos-takas-4-km",
+    "thumbnail": "https://files.trektours.app/2821/conversions/raudonasis-sveikatos-takas-3-300x300-gallery_thumb.jpg",
+    "lat": 55.801868343529,
+    "lng": 21.069787690238,
+    "location": "Klaipėdos r.",
+    "slug": "raudonasis-sveikatos-takas-4-km",
+    "localPath": "routes/Karklės_sveikatos_takas_4_km.gpx"
+  },
+  {
+    "title": "Olando kepurės sveikatos takas (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/geltonasis-sveikatos-takas-4km",
+    "thumbnail": "https://files.trektours.app/2818/conversions/geltonoji-trasa-2-300x300-gallery_thumb.jpg",
+    "lat": 55.787596103722,
+    "lng": 21.072812530239,
+    "location": "Klaipėdos r.",
+    "slug": "geltonasis-sveikatos-takas-4km",
+    "localPath": "routes/Olando_kepurės_sveikatos_takas_4_km.gpx"
+  },
+  {
+    "title": "Atrandant didžiąją Nemuno kilpą (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrandat-didziaja-nemuno-kilpa-15-km",
+    "thumbnail": "https://files.trektours.app/2817/conversions/Birstonas-15km-4-300x300-gallery_thumb.jpg",
+    "lat": 54.530274094038,
+    "lng": 23.922564562428,
+    "location": "Birštono r.",
+    "slug": "atrandat-didziaja-nemuno-kilpa-15-km",
+    "localPath": "routes/Atrandant_didžiąją_Nemuno_kilpą_15_km.gpx"
+  },
+  {
+    "title": "Miškais link Siponių atodangos (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/miskais-link-siponiu-atodangos-17-km",
+    "thumbnail": "https://files.trektours.app/2814/conversions/Birstonas-16km-5-300x300-gallery_thumb.jpg",
+    "lat": 54.511574622797,
+    "lng": 23.976853586896,
+    "location": "Birštono r.",
+    "slug": "miskais-link-siponiu-atodangos-17-km",
+    "localPath": "routes/Miškais_link_Siponių_atodangos_17_km.gpx"
+  },
+  {
+    "title": "Paįstrio kaimo idilija (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/paistrio-kaimo-idilija-14-km",
+    "thumbnail": "https://files.trektours.app/2813/conversions/Paistris-foto-4-300x300-gallery_thumb.jpg",
+    "lat": 55.851510587786,
+    "lng": 24.32575593631,
+    "location": "Panevėžio r.",
+    "slug": "paistrio-kaimo-idilija-14-km",
+    "localPath": "routes/Paįstrio_kaimo_idilija_14_km.gpx"
+  },
+  {
+    "title": "Naujai pažinčiai su (Pa)Nevėžiu (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/naujai-pazinciai-su-paneveziu-10-km",
+    "thumbnail": "https://files.trektours.app/2812/conversions/215-SUMMER-4-300x300-gallery_thumb.jpg",
+    "lat": 55.73448680044,
+    "lng": 24.39300593972,
+    "location": "Panevėžys",
+    "slug": "naujai-pazinciai-su-paneveziu-10-km",
+    "localPath": "routes/Naujai_pažinčiai_su_PaNevėžiu_10_km.gpx"
+  },
+  {
+    "title": "Pasimatymas su istorija prie Ilzenbergo dvaro (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/pasimatymas-su-istorija-prie-ilzenbergo-dvaro-9-km",
+    "thumbnail": "https://files.trektours.app/2810/conversions/Rokiskis-Ilzenbergo-dvaras-3-300x300-gallery_thumb.jpg",
+    "lat": 56.151412096035,
+    "lng": 25.517005884592,
+    "location": "Rokiškio r.",
+    "slug": "pasimatymas-su-istorija-prie-ilzenbergo-dvaro-9-km",
+    "localPath": "routes/Pasimatymas_su_istorija_prie_Ilzenbergo_dvaro_9_km.gpx"
+  },
+  {
+    "title": "Žaliasis Kauno takas (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/zaliasis-kauno-takas-18-km",
+    "thumbnail": "https://files.trektours.app/2496/conversions/Untitled-design-13-300x300-gallery_thumb.jpg",
+    "lat": 54.89291281031,
+    "lng": 23.953853943782,
+    "location": "Kaunas",
+    "slug": "zaliasis-kauno-takas-18-km",
+    "localPath": "routes/Žaliasis_Kauno_takas_18_km.gpx"
+  },
+  {
+    "title": "Smiltynės gamtos ir ramybės apsuptyje (24 km)",
+    "url": "https://trektours.app/lt/marsrutas/smiltynes-gamtos-ir-ramybes-apsuptyje-24km",
+    "thumbnail": "https://files.trektours.app/2807/conversions/KLP-ilgasis-1-300x300-gallery_thumb.jpg",
+    "lat": 55.675121539815,
+    "lng": 21.115802676526,
+    "location": "Klaipėda",
+    "slug": "smiltynes-gamtos-ir-ramybes-apsuptyje-24km",
+    "localPath": "routes/Smiltynės_gamtos_ir_ramybės_apsuptyje_24_km.gpx"
+  },
+  {
+    "title": "Smiltynės takeliais link Jūrų muziejaus (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/smiltynes-takeliais-link-juru-muziejaus-15km",
+    "thumbnail": "https://files.trektours.app/2804/conversions/KLP-trumpasis-1-300x300-gallery_thumb.jpg",
+    "lat": 55.702138068225,
+    "lng": 21.108888617025,
+    "location": "Klaipėda",
+    "slug": "smiltynes-takeliais-link-juru-muziejaus-15km",
+    "localPath": "routes/Smiltynės_takeliais_link_Jūrų_muziejaus_15_km.gpx"
+  },
+  {
+    "title": "Solidarumo su Ukraina takas (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/solidarumo-su-ukraina-takas-19-km",
+    "thumbnail": "https://files.trektours.app/2802/conversions/205-Ukrainos-formos-takas-3-300x300-gallery_thumb.jpg",
+    "lat": 54.695861925601,
+    "lng": 25.352070216225,
+    "location": "Vilnius",
+    "slug": "solidarumo-su-ukraina-takas-19-km",
+    "localPath": "routes/Solidarumo_su_Ukraina_takas_19_km.gpx"
+  },
+  {
+    "title": "Kovo 11-osios takas Vilniuje (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/kovo-11-osios-takas-vilniuje-10-km",
+    "thumbnail": "https://files.trektours.app/2692/conversions/20210227_120544-300x300-gallery_thumb.jpg",
+    "lat": 54.684988405492,
+    "lng": 25.250147318935,
+    "location": "Vilnius",
+    "slug": "kovo-11-osios-takas-vilniuje-10-km",
+    "localPath": "routes/Kovo_11-osios_takas_Vilniuje_10_km.gpx"
+  },
+  {
+    "title": "Kovo 11-osios takas Kaune (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/kovo-11-osios-takas-kaune-11-km",
+    "thumbnail": "https://files.trektours.app/2689/conversions/20210225_100041-300x300-gallery_thumb.jpg",
+    "lat": 54.897047030134,
+    "lng": 23.94992857866,
+    "location": "Kaunas",
+    "slug": "kovo-11-osios-takas-kaune-11-km",
+    "localPath": "routes/Kovo_11-osios_takas_Kaune_11_km.gpx"
+  },
+  {
+    "title": "Balsio ežero pakrantėmis (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/balsio-ezero-pakrantemis",
+    "thumbnail": "https://files.trektours.app/2795/conversions/9-2-300x300-gallery_thumb.jpg",
+    "lat": 54.782475842812,
+    "lng": 25.335559877874,
+    "location": "Vilnius",
+    "slug": "balsio-ezero-pakrantemis",
+    "localPath": "routes/Balsio_ežero_pakrantėmis_4_km.gpx"
+  },
+  {
+    "title": "Ribiškių pažintinis takas (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/ribiskiu-pazintinis-takas",
+    "thumbnail": "https://files.trektours.app/2793/conversions/4-300x300-gallery_thumb.jpg",
+    "lat": 54.656738553325,
+    "lng": 25.319182851881,
+    "location": "Vilnius",
+    "slug": "ribiskiu-pazintinis-takas",
+    "localPath": "routes/Ribiškių_pažintinis_takas_6_km.gpx"
+  },
+  {
+    "title": "Kauno širdies takas (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/sirdies-diena-zygis-panemunes-sile",
+    "thumbnail": "https://files.trektours.app/2791/conversions/22-3-300x300-gallery_thumb.jpg",
+    "lat": 54.88588426617,
+    "lng": 23.966387184721,
+    "location": "Kaunas",
+    "slug": "sirdies-diena-zygis-panemunes-sile",
+    "localPath": "routes/Kauno_širdies_takas_4_km.gpx"
+  },
+  {
+    "title": "Panevėžio širdies takas (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/panevezio-sirdies-takas",
+    "thumbnail": "https://files.trektours.app/2789/conversions/25-2-300x300-gallery_thumb.jpg",
+    "lat": 55.735510751955,
+    "lng": 24.336313242523,
+    "location": "Panevėžys",
+    "slug": "panevezio-sirdies-takas",
+    "localPath": "routes/Panevėžio_širdies_takas_4_km.gpx"
+  },
+  {
+    "title": "Vilniaus širdies takas (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/vilniaus-sirdies-takas",
+    "thumbnail": "https://files.trektours.app/2788/conversions/23-300x300-gallery_thumb.jpg",
+    "lat": 54.685010899626,
+    "lng": 25.23610665911,
+    "location": "Vilnius",
+    "slug": "vilniaus-sirdies-takas",
+    "localPath": "routes/Vilniaus_širdies_takas_5_km.gpx"
+  },
+  {
+    "title": "Šiaulių širdies takas (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/siauliu-sirdies-takas",
+    "thumbnail": "https://files.trektours.app/2786/conversions/24-1-300x300-gallery_thumb.jpg",
+    "lat": 55.930506217473,
+    "lng": 23.347509799576,
+    "location": "Šiauliai",
+    "slug": "siauliu-sirdies-takas",
+    "localPath": "routes/Šiaulių_širdies_takas_4_km.gpx"
+  },
+  {
+    "title": "Klaipėdos širdies takas (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/klaipedos-sirdies-takas",
+    "thumbnail": "https://files.trektours.app/2785/conversions/25-4-300x300-gallery_thumb.jpg",
+    "lat": 55.748331353945,
+    "lng": 21.115983719773,
+    "location": "Klaipėda",
+    "slug": "klaipedos-sirdies-takas",
+    "localPath": "routes/Klaipėdos_širdies_takas_5_km.gpx"
+  },
+  {
+    "title": "„Nidos banga“: atostogos gamtos apsuptyje (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/nidos-banga-atostogos-gamtos-apsuptyje-18-km",
+    "thumbnail": "https://files.trektours.app/2784/conversions/12-2-300x300-gallery_thumb.jpg",
+    "lat": 55.331583257514,
+    "lng": 21.035593693067,
+    "location": "Neringa",
+    "slug": "nidos-banga-atostogos-gamtos-apsuptyje-18-km",
+    "localPath": "routes/Nidos_banga_atostogos_gamtos_apsuptyje_18_km.gpx"
+  },
+  {
+    "title": "Vingiuojant link Gomertos (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/vingiuojant-link-gomertos-19-km",
+    "thumbnail": "https://files.trektours.app/2780/conversions/7-300x300-gallery_thumb.jpg",
+    "lat": 55.583001540652,
+    "lng": 23.34548449929,
+    "location": "Radviliškio r.",
+    "slug": "vingiuojant-link-gomertos-19-km",
+    "localPath": "routes/Vingiuojant_link_Gomertos_19_km.gpx"
+  },
+  {
+    "title": "Biržuose: svečiuose pas uralines pelėdas (26 km)",
+    "url": "https://trektours.app/lt/marsrutas/birzuose-sveciuose-pas-uralines-peledas-26-km",
+    "thumbnail": "https://files.trektours.app/2777/conversions/20210530_185100-300x300-gallery_thumb.jpg",
+    "lat": 56.267815981269,
+    "lng": 24.973990862952,
+    "location": "Biržų r.",
+    "slug": "birzuose-sveciuose-pas-uralines-peledas-26-km",
+    "localPath": "routes/Biržuose_svečiuose_pas_uralines_pelėdas_26_km.gpx"
+  },
+  {
+    "title": "Kruojos upe nuo Pakruojo dvaro (26 km)",
+    "url": "https://trektours.app/lt/marsrutas/kruojos-upe-nuo-pakruojo-dvaro-26-km",
+    "thumbnail": "https://files.trektours.app/2775/conversions/IMG_20210514_210729-300x300-gallery_thumb.jpg",
+    "lat": 55.979566328298,
+    "lng": 23.832053087444,
+    "location": "Pakruojo r.",
+    "slug": "kruojos-upe-nuo-pakruojo-dvaro-26-km",
+    "localPath": "routes/Kruojos_upe_nuo_Pakruojo_dvaro_26_km.gpx"
+  },
+  {
+    "title": "Dubysa: kokią ją matė Maironis (22 km)",
+    "url": "https://trektours.app/lt/marsrutas/dubysa-kokia-ja-mate-maironis-22-km",
+    "thumbnail": "https://files.trektours.app/2772/conversions/IMG_5944-300x300-gallery_thumb.jpg",
+    "lat": 55.394008171177,
+    "lng": 23.272155499942,
+    "location": "Raseinių r.",
+    "slug": "dubysa-kokia-ja-mate-maironis-22-km",
+    "localPath": "routes/Dubysa_kokią_ją_matė_Maironis_22_km.gpx"
+  },
+  {
+    "title": "Ypatingai saugomo Buktos miško takais (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/ypatingai-saugomo-buktos-misko-takais-18-km",
+    "thumbnail": "https://files.trektours.app/2771/conversions/IMG_1628-300x300-gallery_thumb.jpg",
+    "lat": 54.432897880245,
+    "lng": 23.428630393916,
+    "location": "Marijampolė",
+    "slug": "ypatingai-saugomo-buktos-misko-takais-18-km",
+    "localPath": "routes/Ypatingai_saugomo_Buktos_miško_takais_18_km.gpx"
+  },
+  {
+    "title": "Nidos sklandymo mokyklos pėdsakais (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/nidos-sklandymo-mokyklos-pedsakais-19-km",
+    "thumbnail": "https://files.trektours.app/2770/conversions/Dizainas-be-pavadinimo-1-min-300x300-gallery_thumb.jpg",
+    "lat": 55.311459976137,
+    "lng": 21.009544769011,
+    "location": "Neringa",
+    "slug": "nidos-sklandymo-mokyklos-pedsakais-19-km",
+    "localPath": "routes/Nidos_sklandymo_mokyklos_pėdsakais_19_km.gpx"
+  },
+  {
+    "title": "Tarp penkių ežerų Vištyčio regioniniame parke (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/tarp-penkiu-ezeru-vistycio-regioniniame-parke-19km",
+    "thumbnail": "https://files.trektours.app/2769/conversions/IMG_1459-min-300x300-gallery_thumb.jpg",
+    "lat": 54.385088527137,
+    "lng": 22.791075609952,
+    "location": "Vilkaviškio r.",
+    "slug": "tarp-penkiu-ezeru-vistycio-regioniniame-parke-19km",
+    "localPath": "routes/Tarp_penkių_ežerų_Vištyčio_regioniniame_parke_19_km.gpx"
+  },
+  {
+    "title": "Juodkrantė – daugiau nei Raganų kalnas (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/juodkrante-daugiau-nei-raganu-kalnas-10-km",
+    "thumbnail": "https://files.trektours.app/2763/conversions/IMG_1538-min-300x300-gallery_thumb.jpg",
+    "lat": 55.545664561841,
+    "lng": 21.112515000636,
+    "location": "Neringa",
+    "slug": "juodkrante-daugiau-nei-raganu-kalnas-10-km",
+    "localPath": "routes/Juodkrantė_daugiau_nei_Raganų_kalnas_10_km.gpx"
+  },
+  {
+    "title": "Pervalkos kopomis lyg lietuviškoje dykumoje (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/pervalkos-kopomis-lyg-lietuviskoje-dykumoje-11-km",
+    "thumbnail": "https://files.trektours.app/2758/conversions/IMG_1672-min-300x300-gallery_thumb.jpg",
+    "lat": 55.418229393908,
+    "lng": 21.090299131714,
+    "location": "Neringa",
+    "slug": "pervalkos-kopomis-lyg-lietuviskoje-dykumoje-11-km",
+    "localPath": "routes/Pervalkos_kopomis_lyg_lietuviškoje_dykumoje_11_km.gpx"
+  },
+  {
+    "title": "Gražiausio Šventosios upės vingio beieškant (29 km)",
+    "url": "https://trektours.app/lt/marsrutas/graziausio-sventosios-upes-vingio-beieskant-29-km",
+    "thumbnail": "https://files.trektours.app/2754/conversions/20210424_164419-min-300x300-gallery_thumb.jpg",
+    "lat": 55.657308205943,
+    "lng": 25.145924710132,
+    "location": "Anykščių r.",
+    "slug": "graziausio-sventosios-upes-vingio-beieskant-29-km",
+    "localPath": "routes/Gražiausio_Šventosios_upės_vingio_beieškant_29_km.gpx"
+  },
+  {
+    "title": "Semeliškės – Lietuvos kunigaikščių takais (32 km)",
+    "url": "https://trektours.app/lt/marsrutas/semeliskes-lietuvos-kunigaiksciu-takais-32-km",
+    "thumbnail": "https://files.trektours.app/2750/conversions/JON_6245-min-300x300-gallery_thumb.jpg",
+    "lat": 54.640407669613,
+    "lng": 24.629284941967,
+    "location": "Elektrėnai",
+    "slug": "semeliskes-lietuvos-kunigaiksciu-takais-32-km",
+    "localPath": "routes/Semeliškės_Lietuvos_kunigaikščių_takais_32_km.gpx"
+  },
+  {
+    "title": "Didysis Visagino ežerų žiedas (23 km)",
+    "url": "https://trektours.app/lt/marsrutas/didysis-visagino-ezeru-ziedas-23-km",
+    "thumbnail": "https://files.trektours.app/2749/conversions/20210418_131114-min-1-300x300-gallery_thumb.jpg",
+    "lat": 55.590934163686,
+    "lng": 26.41264222467,
+    "location": "Visaginas",
+    "slug": "didysis-visagino-ezeru-ziedas-23-km",
+    "localPath": "routes/Didysis_Visagino_ežerų_žiedas_23_km.gpx"
+  },
+  {
+    "title": "Tobulo kadro medžioklė Skersabalių karjere (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/tobulo-kadro-medziokle-skersabaliu-karjere-7-km",
+    "thumbnail": "https://files.trektours.app/2747/conversions/IMG_20200627_110505_sumazinta-min-1-300x300-gallery_thumb.jpg",
+    "lat": 54.853440264728,
+    "lng": 25.56729721704,
+    "location": "Vilniaus r.",
+    "slug": "tobulo-kadro-medziokle-skersabaliu-karjere-7-km",
+    "localPath": "routes/Tobulo_kadro_medžioklė_Skersabalių_karjere_7_km.gpx"
+  },
+  {
+    "title": "Dvarašilio paslapčių takais (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/dvarasilio-paslapciu-takais-15-km",
+    "thumbnail": "https://files.trektours.app/2741/conversions/P20210321_143702-min-300x300-gallery_thumb.jpg",
+    "lat": 55.623197755976,
+    "lng": 25.528881717554,
+    "location": "Utenos r.",
+    "slug": "dvarasilio-paslapciu-takais-15-km",
+    "localPath": "routes/Dvarašilio_paslapčių_takais_15_km.gpx"
+  },
+  {
+    "title": "Gelgaudiškio dvaro takais (12 km)",
+    "url": "https://trektours.app/lt/marsrutas/gelgaudiskio-dvaro-takais-12-km",
+    "thumbnail": "https://files.trektours.app/2739/conversions/IMG_1348-min-300x300-gallery_thumb.jpg",
+    "lat": 55.080874723328,
+    "lng": 22.989186036364,
+    "location": "Šakių r.",
+    "slug": "gelgaudiskio-dvaro-takais-12-km",
+    "localPath": "routes/Gelgaudiškio_dvaro_takais_12_km.gpx"
+  },
+  {
+    "title": "Antazavės istorijos takais (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/antazaves-istorijos-takais-11-km",
+    "thumbnail": "https://files.trektours.app/2738/conversions/20210411_181727-min-300x300-gallery_thumb.jpg",
+    "lat": 55.81427490517,
+    "lng": 25.904295799809,
+    "location": "Zarasų r.",
+    "slug": "antazaves-istorijos-takais-11-km",
+    "localPath": "routes/Antazavės_istorijos_takais_11_km.gpx"
+  },
+  {
+    "title": "Minčios lobių beieškant (23 km)",
+    "url": "https://trektours.app/lt/marsrutas/mincios-lobiu-beieskant-23-km",
+    "thumbnail": "https://files.trektours.app/2736/conversions/20210405_140922-min-300x300-gallery_thumb.jpg",
+    "lat": 55.479471308541,
+    "lng": 25.944308453751,
+    "location": "Utenos r.",
+    "slug": "mincios-lobiu-beieskant-23-km",
+    "localPath": "routes/Minčios_lobių_beieškant_23_km.gpx"
+  },
+  {
+    "title": "Paežeriais per etnografinius kaimus (23 km)",
+    "url": "https://trektours.app/lt/marsrutas/paezeriais-per-etnografinius-kaimus-23-km",
+    "thumbnail": "https://files.trektours.app/2735/conversions/20210327_171118-min-300x300-gallery_thumb.jpg",
+    "lat": 55.394834164185,
+    "lng": 26.022229524963,
+    "location": "Ignalinos r.",
+    "slug": "paezeriais-per-etnografinius-kaimus-23-km",
+    "localPath": "routes/Paežeriais_per_etnografinius_kaimus_23_km.gpx"
+  },
+  {
+    "title": "Elektrėnų marių žiburiai (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/elektrenu-mariu-ziburiai-18-km",
+    "thumbnail": "https://files.trektours.app/2733/conversions/JON_6000-300x300-gallery_thumb.jpg",
+    "lat": 54.772712682956,
+    "lng": 24.690364319329,
+    "location": "Elektrėnai",
+    "slug": "elektrenu-mariu-ziburiai-18-km",
+    "localPath": "routes/Elektrėnų_marių_žiburiai_18_km.gpx"
+  },
+  {
+    "title": "Stebint paukščius Žiemkelio pievose (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/stebint-paukscius-ziemkelio-pievose-ir-miske-7-km",
+    "thumbnail": "https://files.trektours.app/2731/conversions/20210401_150412-min-300x300-gallery_thumb.jpg",
+    "lat": 54.855051559625,
+    "lng": 23.663318808607,
+    "location": "Kauno r.",
+    "slug": "stebint-paukscius-ziemkelio-pievose-ir-miske-7-km",
+    "localPath": "routes/Stebint_paukščius_Žiemkelio_pievose_7_km.gpx"
+  },
+  {
+    "title": "Stebint paukščius Nemuno deltoje (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/stebint-paukscius-nemuno-deltoje-19-km",
+    "thumbnail": "https://files.trektours.app/2725/conversions/IMG_0920-min-300x300-gallery_thumb.jpg",
+    "lat": 55.30026097788,
+    "lng": 21.334945364154,
+    "location": "Šilutės r.",
+    "slug": "stebint-paukscius-nemuno-deltoje-19-km",
+    "localPath": "routes/Stebint_paukščius_Nemuno_deltoje_19_km.gpx"
+  },
+  {
+    "title": "Jomantų miško įdomybės (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/jomantu-misko-idomybes-7-km",
+    "thumbnail": "https://files.trektours.app/2724/conversions/IMG_20210317_144348-min-300x300-gallery_thumb.jpg",
+    "lat": 55.877607876856,
+    "lng": 22.367054154483,
+    "location": "Telšių r.",
+    "slug": "jomantu-misko-idomybes-7-km",
+    "localPath": "routes/Jomantų_miško_įdomybės_7_km.gpx"
+  },
+  {
+    "title": "Tarp Dusios ir Metelio ežerų link Kivakalnio (22 km)",
+    "url": "https://trektours.app/lt/marsrutas/tarp-dusios-ir-metelio-ezeru-link-kivakalnio-22-km",
+    "thumbnail": "https://files.trektours.app/2723/conversions/IMG_20210311_121035-min-300x300-gallery_thumb.jpg",
+    "lat": 54.263506354702,
+    "lng": 23.746932274548,
+    "location": "Lazdijų r.",
+    "slug": "tarp-dusios-ir-metelio-ezeru-link-kivakalnio-22-km",
+    "localPath": "routes/Tarp_Dusios_ir_Metelio_ežerų_link_Kivakalnio_22_km.gpx"
+  },
+  {
+    "title": "Kavarsko įžymybės ir Šventosios pakrantės (22 km)",
+    "url": "https://trektours.app/lt/marsrutas/kavarsko-izymybes-ir-sventosios-pakrantes-22-km",
+    "thumbnail": "https://files.trektours.app/2720/conversions/JON_5714-min-300x300-gallery_thumb.jpg",
+    "lat": 55.432363177518,
+    "lng": 24.974320878121,
+    "location": "Anykščių r.",
+    "slug": "kavarsko-izymybes-ir-sventosios-pakrantes-22-km",
+    "localPath": "routes/Kavarsko_įžymybės_ir_Šventosios_pakrantės_22_km.gpx"
+  },
+  {
+    "title": "Miško takais per Šventosios baseiną (31 km)",
+    "url": "https://trektours.app/lt/marsrutas/misko-takais-per-sventosios-baseina-31-km",
+    "thumbnail": "https://files.trektours.app/2717/conversions/JON_5811-min-300x300-gallery_thumb.jpg",
+    "lat": 55.196950620399,
+    "lng": 24.712926848226,
+    "location": "Ukmergės r.",
+    "slug": "misko-takais-per-sventosios-baseina-31-km",
+    "localPath": "routes/Miško_takais_per_Šventosios_baseiną_31_km.gpx"
+  },
+  {
+    "title": "Naujoji Vilnia iš aukštai (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/naujoji-vilnia-is-aukstai-9km",
+    "thumbnail": "https://files.trektours.app/2716/conversions/154-winter-2-300x300-gallery_thumb.jpg",
+    "lat": 54.684987424447,
+    "lng": 25.388597099924,
+    "location": "Vilnius",
+    "slug": "naujoji-vilnia-is-aukstai-9km",
+    "localPath": "routes/Naujoji_Vilnia_iš_aukštai_9_km.gpx"
+  },
+  {
+    "title": "Kas slypi toliau už Belmonto (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/kas-slypi-toliau-uz-belmonto-14-km",
+    "thumbnail": "https://files.trektours.app/2714/conversions/1-1-300x300-gallery_thumb.jpg",
+    "lat": 54.683384437435,
+    "lng": 25.351070200822,
+    "location": "Vilnius",
+    "slug": "kas-slypi-toliau-uz-belmonto-14-km",
+    "localPath": "routes/Kas_slypi_toliau_už_Belmonto_14_km.gpx"
+  },
+  {
+    "title": "Pušynais link Balžio ir Juodžio ežerų (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/pusynais-link-balzio-ir-juodzio-ezeru-4-km",
+    "thumbnail": "https://files.trektours.app/2708/conversions/7-300x300-gallery_thumb.jpg",
+    "lat": 54.783362220201,
+    "lng": 25.436597555446,
+    "location": "Vilnius",
+    "slug": "pusynais-link-balzio-ir-juodzio-ezeru-4-km",
+    "localPath": "routes/Pušynais_link_Balžio_ir_Juodžio_ežerų_4_km.gpx"
+  },
+  {
+    "title": "Neatitraukiant akių nuo Skarbelio ir Antavilio ežerų (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/neatitraukiant-akiu-nuo-skarbelio-ir-antavilio-ezeru-4-km",
+    "thumbnail": "https://files.trektours.app/2707/conversions/6-300x300-gallery_thumb.jpg",
+    "lat": 54.795472737317,
+    "lng": 25.41681113403,
+    "location": "Vilnius",
+    "slug": "neatitraukiant-akiu-nuo-skarbelio-ir-antavilio-ezeru-4-km",
+    "localPath": "routes/Neatitraukiant_akių_nuo_Skarbelio_ir_Antavilio_ežerų_4_km.gpx"
+  },
+  {
+    "title": "Žvėrių pramintais takais po Kintų mišką (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/zveriu-pramintais-takais-po-kintu-miska-10-km",
+    "thumbnail": "https://files.trektours.app/2705/conversions/Zveriu-pramintais-takais-po-Kintu-miska-3-300x300-gallery_thumb.jpg",
+    "lat": 55.429145366539,
+    "lng": 21.260563333215,
+    "location": "Šilutės r.",
+    "slug": "zveriu-pramintais-takais-po-kintu-miska-10-km",
+    "localPath": "routes/Žvėrių_pramintais_takais_po_Kintų_mišką_10_km.gpx"
+  },
+  {
+    "title": "Masčio ežero pakrantėmis (12 km)",
+    "url": "https://trektours.app/lt/marsrutas/mascio-ezero-pakrantemis-12-km",
+    "thumbnail": "https://files.trektours.app/2704/conversions/IMG_20210623_214656-300x300-gallery_thumb.jpg",
+    "lat": 55.967698875168,
+    "lng": 22.249572906649,
+    "location": "Telšių r.",
+    "slug": "mascio-ezero-pakrantemis-12-km",
+    "localPath": "routes/Masčio_ežero_pakrantėmis_12_km.gpx"
+  },
+  {
+    "title": "Per sodybas Gitėnų miško takais (27 km)",
+    "url": "https://trektours.app/lt/marsrutas/per-sodybas-gitenu-misko-takais-27-km",
+    "thumbnail": "https://files.trektours.app/2696/conversions/JON_5639-300x300-gallery_thumb.jpg",
+    "lat": 55.749824497299,
+    "lng": 24.600536363367,
+    "location": "Panevėžio r.",
+    "slug": "per-sodybas-gitenu-misko-takais-27-km",
+    "localPath": "routes/Per_sodybas_Gitėnų_miško_takais_27_km.gpx"
+  },
+  {
+    "title": "Nevėžio pakrantėmis link Nevėžninkų dvaro liekanų (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/nevezio-pakrantemis-link-nevezninku-dvaro-liekanu-8-km",
+    "thumbnail": "https://files.trektours.app/2686/conversions/143-Winter-300x300-gallery_thumb.jpg",
+    "lat": 55.709879783935,
+    "lng": 24.214713580855,
+    "location": "Panevėžio r.",
+    "slug": "nevezio-pakrantemis-link-nevezninku-dvaro-liekanu-8-km",
+    "localPath": "routes/Nevėžio_pakrantėmis_link_Nevėžninkų_dvaro_liekanų_8_km.gpx"
+  },
+  {
+    "title": "Natūralus gamtos SPA aplink Gėlos ežerą (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/naturalus-gamtos-spa-aplink-gelos-ezera-6-km",
+    "thumbnail": "https://files.trektours.app/2684/conversions/IMG_20210510_102112-300x300-gallery_thumb.jpg",
+    "lat": 54.852469850145,
+    "lng": 25.512407358427,
+    "location": "Vilniaus r.",
+    "slug": "naturalus-gamtos-spa-aplink-gelos-ezera-6-km",
+    "localPath": "routes/Natūralus_gamtos_SPA_aplink_Gėlos_ežerą_6_km.gpx"
+  },
+  {
+    "title": "Vilniaus miesto Vasario 16-osios takas (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/vilnius-miesto-vasario-16-osios-takas-7-km",
+    "thumbnail": "https://files.trektours.app/2678/conversions/20210212_091121-300x300-gallery_thumb.jpg",
+    "lat": 54.680709121042,
+    "lng": 25.293420622205,
+    "location": "Vilnius",
+    "slug": "vilnius-miesto-vasario-16-osios-takas-7-km",
+    "localPath": "routes/Vilniaus_miesto_Vasario_16-osios_takas_7_km.gpx"
+  },
+  {
+    "title": "Kauno miesto Vasario 16-osios takas (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/kauno-miesto-vasario-16-osios-takas-11-km",
+    "thumbnail": "https://files.trektours.app/2677/conversions/20210211_150944-300x300-gallery_thumb.jpg",
+    "lat": 54.899037587278,
+    "lng": 23.900974999981,
+    "location": "Kaunas",
+    "slug": "kauno-miesto-vasario-16-osios-takas-11-km",
+    "localPath": "routes/Kauno_miesto_Vasario_16-osios_takas_11_km.gpx"
+  },
+  {
+    "title": "Širdelės formos žygis Sapieginės miške (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/sirdeles-formos-zygis-sapiegines-miske-5-km",
+    "thumbnail": "https://files.trektours.app/2671/conversions/3-300x300-gallery_thumb.jpg",
+    "lat": 54.705527204031,
+    "lng": 25.336194087886,
+    "location": "Vilnius",
+    "slug": "sirdeles-formos-zygis-sapiegines-miske-5-km",
+    "localPath": "routes/Širdelės_formos_žygis_Sapieginės_miške_5_km.gpx"
+  },
+  {
+    "title": "Link Tverktos ir Nemuno santakos (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/link-tverktos-ir-nemuno-santakos-14-km",
+    "thumbnail": "https://files.trektours.app/2668/conversions/20210125_223033-300x300-gallery_thumb.jpg",
+    "lat": 54.346934696522,
+    "lng": 24.067592960739,
+    "location": "Alytaus r.",
+    "slug": "link-tverktos-ir-nemuno-santakos-14-km",
+    "localPath": "routes/Link_Tverktos_ir_Nemuno_santakos_14_km.gpx"
+  },
+  {
+    "title": "Aplink Gudelių ežerą (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/aplink-gudeliu-ezera-8-km",
+    "thumbnail": "https://files.trektours.app/2664/conversions/IMG_5763-300x300-gallery_thumb.jpg",
+    "lat": 55.885238907626,
+    "lng": 23.454198252434,
+    "location": "Radviliškio r.",
+    "slug": "aplink-gudeliu-ezera-8-km",
+    "localPath": "routes/Aplink_Gudelių_ežerą_8_km.gpx"
+  },
+  {
+    "title": "Joniškėlio miestelio legendos (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/joniskelio-miestelio-legendos-17-km",
+    "thumbnail": "https://files.trektours.app/2660/conversions/image00004-300x300-gallery_thumb.jpg",
+    "lat": 56.027549179843,
+    "lng": 24.153045697011,
+    "location": "Pasvalio r.",
+    "slug": "joniskelio-miestelio-legendos-17-km",
+    "localPath": "routes/Joniškėlio_miestelio_legendos_17_km.gpx"
+  },
+  {
+    "title": "Žaliosios girios paslaptys (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/zaliosios-girios-paslaptys-17-km",
+    "thumbnail": "https://files.trektours.app/2657/conversions/132-Winter-4-300x300-gallery_thumb.jpg",
+    "lat": 55.822951690683,
+    "lng": 24.533847108708,
+    "location": "Panevėžio r.",
+    "slug": "zaliosios-girios-paslaptys-17-km",
+    "localPath": "routes/Žaliosios_girios_paslaptys_17_km.gpx"
+  },
+  {
+    "title": "Viekšniuose palei Ventos ir Virvytės pakrantes (12 km)",
+    "url": "https://trektours.app/lt/marsrutas/vieksniuose-palei-ventos-ir-virvytes-pakrantes-12-km",
+    "thumbnail": "https://files.trektours.app/2656/conversions/131-Winter-3-300x300-gallery_thumb.jpg",
+    "lat": 56.229020844471,
+    "lng": 22.539990313135,
+    "location": "Mažeikių r.",
+    "slug": "vieksniuose-palei-ventos-ir-virvytes-pakrantes-12-km",
+    "localPath": "routes/Viekšniuose_palei_Ventos_ir_Virvytės_pakrantes_12_km.gpx"
+  },
+  {
+    "title": "Miškais link Čiobiškio keltuko (20 km)",
+    "url": "https://trektours.app/lt/marsrutas/miskais-link-ciobiskio-keltuko-20-km",
+    "thumbnail": "https://files.trektours.app/2655/conversions/ciobiskio-keltukas-1-300x300-gallery_thumb.jpg",
+    "lat": 54.952310234001,
+    "lng": 24.686821144711,
+    "location": "Širvintų r.",
+    "slug": "miskais-link-ciobiskio-keltuko-20-km",
+    "localPath": "routes/Miškais_link_Čiobiškio_keltuko_20_km.gpx"
+  },
+  {
+    "title": "Ūlos pabaiga: santaka su Merkiu (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/ulos-pabaiga-santaka-su-merkiu-14-km",
+    "thumbnail": "https://files.trektours.app/2651/conversions/IMG_20210111_133431-300x300-gallery_thumb.jpg",
+    "lat": 54.15496678371,
+    "lng": 24.361756825244,
+    "location": "Varėnos r.",
+    "slug": "ulos-pabaiga-santaka-su-merkiu-14-km",
+    "localPath": "routes/Ūlos_pabaiga_santaka_su_Merkiu_14_km.gpx"
+  },
+  {
+    "title": "Pilėnų miškais link Smerties kalno (12 km)",
+    "url": "https://trektours.app/lt/marsrutas/pilenu-miskais-link-smerties-kalno-12-km",
+    "thumbnail": "https://files.trektours.app/2650/conversions/Copy-of-IMG_20200506_181457-300x300-gallery_thumb.jpg",
+    "lat": 54.959072825891,
+    "lng": 24.014463421524,
+    "location": "Kauno r.",
+    "slug": "pilenu-miskais-link-smerties-kalno-12-km",
+    "localPath": "routes/Pilėnų_miškais_link_Smerties_kalno_12_km.gpx"
+  },
+  {
+    "title": "Kačerginės kalvomis link Pyplių piliakalnio (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/kacergines-kalvomis-link-pypliu-piliakalnio-9-km",
+    "thumbnail": "https://files.trektours.app/2647/conversions/20210520_185114-300x300-gallery_thumb.jpg",
+    "lat": 54.928972553378,
+    "lng": 23.732449357032,
+    "location": "Kauno r.",
+    "slug": "kacergines-kalvomis-link-pypliu-piliakalnio-9-km",
+    "localPath": "routes/Kačerginės_kalvomis_link_Pyplių_piliakalnio_9_km.gpx"
+  },
+  {
+    "title": "Kurtuvėnų parko ežerais (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/kurtuvenu-parko-ezerais-15-km",
+    "thumbnail": "https://files.trektours.app/2645/conversions/IMG_20210113_103537-300x300-gallery_thumb.jpg",
+    "lat": 55.792742319722,
+    "lng": 23.10244121778,
+    "location": "Šiaulių r.",
+    "slug": "kurtuvenu-parko-ezerais-15-km",
+    "localPath": "routes/Kurtuvėnų_parko_ežerais_15_km.gpx"
+  },
+  {
+    "title": "Link legendomis apipinto Girnikų kalno (26 km)",
+    "url": "https://trektours.app/lt/marsrutas/link-legendomis-apipinto-girniku-kalno-26-km",
+    "thumbnail": "https://files.trektours.app/2640/conversions/5432-300x300-gallery_thumb.jpg",
+    "lat": 55.846546884356,
+    "lng": 23.049926145099,
+    "location": "Šiaulių r.",
+    "slug": "link-legendomis-apipinto-girniku-kalno-26-km",
+    "localPath": "routes/Link_legendomis_apipinto_Girnikų_kalno_26_km.gpx"
+  },
+  {
+    "title": "Ūlos skardžiais ir laukinėmis pakrantėmis (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/ulos-skardziais-ir-laukinemis-pakrantemis-14-km",
+    "thumbnail": "https://files.trektours.app/2637/conversions/2021-05-15_14.17.49_resize-300x300-gallery_thumb.jpg",
+    "lat": 54.139893962225,
+    "lng": 24.432329912542,
+    "location": "Varėnos r.",
+    "slug": "ulos-skardziais-ir-laukinemis-pakrantemis-14-km",
+    "localPath": "routes/Ūlos_skardžiais_ir_laukinėmis_pakrantėmis_14_km.gpx"
+  },
+  {
+    "title": "Link Ūlos upės ištakų (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/link-ulos-upes-istaku-17-km",
+    "thumbnail": "https://files.trektours.app/2635/conversions/IMG_20210104_145708-300x300-gallery_thumb.jpg",
+    "lat": 54.030464051014,
+    "lng": 24.675700819078,
+    "location": "Varėnos r.",
+    "slug": "link-ulos-upes-istaku-17-km",
+    "localPath": "routes/Link_Ūlos_upės_ištakų_17_km.gpx"
+  },
+  {
+    "title": "Svilė: kur trykšta daugiau nei 100 versmių (12 km)",
+    "url": "https://trektours.app/lt/marsrutas/svile-kur-tryksta-daugiau-nei-100-versmiu-12-km",
+    "thumbnail": "https://files.trektours.app/2634/conversions/DSC03890-2-300x300-gallery_thumb.jpg",
+    "lat": 55.833943950521,
+    "lng": 22.971091537887,
+    "location": "Šiaulių r.",
+    "slug": "svile-kur-tryksta-daugiau-nei-100-versmiu-12-km",
+    "localPath": "routes/Svilė_kur_trykšta_daugiau_nei_100_versmių_12_km.gpx"
+  },
+  {
+    "title": "Sausio 13-osios atminimo takas (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/sausio-13-osios-atminimo-takas-6-km",
+    "thumbnail": "https://files.trektours.app/2631/conversions/IMG_20210111_135030-2-300x300-gallery_thumb.jpg",
+    "lat": 54.689310120695,
+    "lng": 25.224457269877,
+    "location": "Vilnius",
+    "slug": "sausio-13-osios-atminimo-takas-6-km",
+    "localPath": "routes/Sausio_13-osios_atminimo_takas_6_km.gpx"
+  },
+  {
+    "title": "Kenos upės draustinio takas (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/kenos-upes-draustinio-takas-10-km",
+    "thumbnail": "https://files.trektours.app/2629/conversions/2021-05-22_13.16.51_resize-300x300-gallery_thumb.jpg",
+    "lat": 54.580130482082,
+    "lng": 25.543392022985,
+    "location": "Vilniaus r.",
+    "slug": "kenos-upes-draustinio-takas-10-km",
+    "localPath": "routes/Kenos_upės_draustinio_takas_10_km.gpx"
+  },
+  {
+    "title": "Talkšos ir Salduvės parkų takais (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/talksos-ir-salduves-parku-takais-9-km",
+    "thumbnail": "https://files.trektours.app/2628/conversions/110-WINTER-2-300x300-gallery_thumb.jpg",
+    "lat": 55.932025770224,
+    "lng": 23.345644680168,
+    "location": "Šiauliai",
+    "slug": "talksos-ir-salduves-parku-takais-9-km",
+    "localPath": "routes/Talkšos_ir_Salduvės_parkų_takais_9_km.gpx"
+  },
+  {
+    "title": "Spenglos draustinio takas (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/spenglos-draustinio-takas-17-km",
+    "thumbnail": "https://files.trektours.app/2627/conversions/IMG_20201231_103727-300x300-gallery_thumb.jpg",
+    "lat": 54.338488482821,
+    "lng": 24.807032836446,
+    "location": "Varėnos r.",
+    "slug": "spenglos-draustinio-takas-17-km",
+    "localPath": "routes/Spenglos_draustinio_takas_17_km.gpx"
+  },
+  {
+    "title": "(Ne)atrasta Kleboniškio miško pusė (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/neatrasta-kleboniskio-misko-puse-13-km",
+    "thumbnail": "https://files.trektours.app/2626/conversions/IMG_20210105_133216-2-300x300-gallery_thumb.jpg",
+    "lat": 54.943804435792,
+    "lng": 23.950203528334,
+    "location": "Kaunas",
+    "slug": "neatrasta-kleboniskio-misko-puse-13-km",
+    "localPath": "routes/Neatrasta_Kleboniškio_miško_pusė_13_km.gpx"
+  },
+  {
+    "title": "Kauno mariomis Pažaislio vienuolyno link (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/kauno-mariomis-link-pazaislio-vienuolyno-7-km",
+    "thumbnail": "https://files.trektours.app/2625/conversions/IMG_20210103_154259-300x300-gallery_thumb.jpg",
+    "lat": 54.880762506052,
+    "lng": 24.02000818352,
+    "location": "Kaunas",
+    "slug": "kauno-mariomis-link-pazaislio-vienuolyno-7-km",
+    "localPath": "routes/Kauno_mariomis_Pažaislio_vienuolyno_link_7_km.gpx"
+  },
+  {
+    "title": "Lampėdžių karjero ir miško takais (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/lampedziu-karjero-ir-misko-takais-6-km",
+    "thumbnail": "https://files.trektours.app/2624/conversions/112-Winter-3-300x300-gallery_thumb.jpg",
+    "lat": 54.913361857589,
+    "lng": 23.80941270817,
+    "location": "Kaunas",
+    "slug": "lampedziu-karjero-ir-misko-takais-6-km",
+    "localPath": "routes/Lampėdžių_karjero_ir_miško_takais_6_km.gpx"
+  },
+  {
+    "title": "Lekėčių gamtos lobynai (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/lekeciu-gamtos-lobynai-11-km",
+    "thumbnail": "https://files.trektours.app/2623/conversions/IMG_5976-300x300-gallery_thumb.jpg",
+    "lat": 55.001460365767,
+    "lng": 23.513136272574,
+    "location": "Šakių r.",
+    "slug": "lekeciu-gamtos-lobynai-11-km",
+    "localPath": "routes/Lekėčių_gamtos_lobynai_11_km.gpx"
+  },
+  {
+    "title": "Nepaprastais Gulbino ir Balsio ežerų takais (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/nepaprastais-gulbino-ir-balsio-ezeru-takais-6-km",
+    "thumbnail": "https://files.trektours.app/2622/conversions/DSCF7265-2-300x300-gallery_thumb.jpg",
+    "lat": 54.80184876119,
+    "lng": 25.308547147827,
+    "location": "Vilnius",
+    "slug": "nepaprastais-gulbino-ir-balsio-ezeru-takais-6-km",
+    "localPath": "routes/Nepaprastais_Gulbino_ir_Balsio_ežerų_takais_6_km.gpx"
+  },
+  {
+    "title": "Šikšnosparnio formos maršrutas Aukštagiryje (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/siksnosparnio-formos-marsrutas-aukstagiryje-11-km",
+    "thumbnail": "https://files.trektours.app/2621/conversions/5-300x300-gallery_thumb.jpg",
+    "lat": 54.735770124025,
+    "lng": 25.35708238512,
+    "location": "Vilnius",
+    "slug": "siksnosparnio-formos-marsrutas-aukstagiryje-11-km",
+    "localPath": "routes/Šikšnosparnio_formos_maršrutas_Aukštagiryje_11_km.gpx"
+  },
+  {
+    "title": "100-asis Solo Nemuno kilpų regioniniame parke (21 km)",
+    "url": "https://trektours.app/lt/marsrutas/100-asis-solo-nemuno-kilpu-regioniniame-parke-21-km",
+    "thumbnail": "https://files.trektours.app/2620/conversions/IMG_20201215_144130-300x300-gallery_thumb.jpg",
+    "lat": 54.617215215418,
+    "lng": 23.997770831957,
+    "location": "Birštonas",
+    "slug": "100-asis-solo-nemuno-kilpu-regioniniame-parke-21-km",
+    "localPath": "routes/100-asis_Solo_Nemuno_kilpų_regioniniame_parke_21_km.gpx"
+  },
+  {
+    "title": "Palei Nemuną nuo Škėvonių atodangos (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/palei-nemuna-nuo-skevoniu-atodangos-14-km",
+    "thumbnail": "https://files.trektours.app/2619/conversions/IMG_20201222_130925-300x300-gallery_thumb.jpg",
+    "lat": 54.593943677314,
+    "lng": 23.980894819417,
+    "location": "Prienų r.",
+    "slug": "palei-nemuna-nuo-skevoniu-atodangos-14-km",
+    "localPath": "routes/Palei_Nemuną_nuo_Škėvonių_atodangos_14_km.gpx"
+  },
+  {
+    "title": "Druskų miško takais (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/drusku-misko-takais-17-km",
+    "thumbnail": "https://files.trektours.app/2618/conversions/IMG_20201216_140737-300x300-gallery_thumb.jpg",
+    "lat": 54.620488309923,
+    "lng": 24.050277448277,
+    "location": "Birštonas",
+    "slug": "drusku-misko-takais-17-km",
+    "localPath": "routes/Druskų_miško_takais_17_km.gpx"
+  },
+  {
+    "title": "Kalvių miške buvusio tankodromo takais (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/kalviu-miske-buvusio-tankodromo-takais-11-km",
+    "thumbnail": "https://files.trektours.app/2617/conversions/tankodromas-1-300x300-gallery_thumb.jpg",
+    "lat": 54.668654215445,
+    "lng": 24.099530859452,
+    "location": "Prienų r.",
+    "slug": "kalviu-miske-buvusio-tankodromo-takais-11-km",
+    "localPath": "routes/Kalvių_miške_buvusio_tankodromo_takais_11_km.gpx"
+  },
+  {
+    "title": "Aplink Rėkyvos ežerą (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/aplink-rekyvos-ezera-15-km",
+    "thumbnail": "https://files.trektours.app/2616/conversions/IMG_5527-For-Est-1-300x300-gallery_thumb.jpg",
+    "lat": 55.868910005506,
+    "lng": 23.300800498916,
+    "location": "Šiauliai",
+    "slug": "aplink-rekyvos-ezera-15-km",
+    "localPath": "routes/Aplink_Rėkyvos_ežerą_15_km.gpx"
+  },
+  {
+    "title": "Jiesios kraštovaizdžio draustinio atodangomis (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/jiesios-krastovaizdzio-draustinio-atodangomis-6-km",
+    "thumbnail": "https://files.trektours.app/2615/conversions/IMG_20201223_145427-1-300x300-gallery_thumb.jpg",
+    "lat": 54.852852271347,
+    "lng": 23.935682152898,
+    "location": "Kaunas",
+    "slug": "jiesios-krastovaizdzio-draustinio-atodangomis-6-km",
+    "localPath": "routes/Jiesios_kraštovaizdžio_draustinio_atodangomis_6_km.gpx"
+  },
+  {
+    "title": "Vičiūnuose: Panemunės šilo takais (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/viciunuose-panemunes-silo-takais-7-km",
+    "thumbnail": "https://files.trektours.app/2614/conversions/IMG_20201223_114437-300x300-gallery_thumb.jpg",
+    "lat": 54.882654199315,
+    "lng": 23.970169444396,
+    "location": "Kaunas",
+    "slug": "viciunuose-panemunes-silo-takais-7-km",
+    "localPath": "routes/Vičiūnuose_Panemunės_šilo_takais_7_km.gpx"
+  },
+  {
+    "title": "Ūlos upės atodangomis (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/ulos-upes-atodangomis-10-km",
+    "thumbnail": "https://files.trektours.app/2613/conversions/IMG_20201212_141601-300x300-gallery_thumb.jpg",
+    "lat": 54.119772090937,
+    "lng": 24.466899565153,
+    "location": "Varėnos r.",
+    "slug": "ulos-upes-atodangomis-10-km",
+    "localPath": "routes/Ūlos_upės_atodangomis_10_km.gpx"
+  },
+  {
+    "title": "Aštuonių Labanoro ežerų pakrantėmis (21 km)",
+    "url": "https://trektours.app/lt/marsrutas/labanoro-astuoniu-ezeru-pakrantemis-21-km",
+    "thumbnail": "https://files.trektours.app/2612/conversions/IMG_20201210_1220155-Copy-300x300-gallery_thumb.jpg",
+    "lat": 55.253267310646,
+    "lng": 25.815867109365,
+    "location": "Švenčionių r.",
+    "slug": "labanoro-astuoniu-ezeru-pakrantemis-21-km",
+    "localPath": "routes/Aštuonių_Labanoro_ežerų_pakrantėmis_21_km.gpx"
+  },
+  {
+    "title": "Aibutiškio pelkės prieigose Labanore (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/labanore-aibutiskio-pelkes-prieigose-11-km",
+    "thumbnail": "https://files.trektours.app/2611/conversions/IMG_20201210_093628-300x300-gallery_thumb.jpg",
+    "lat": 55.257357609365,
+    "lng": 25.815383675666,
+    "location": "Švenčionių r.",
+    "slug": "labanore-aibutiskio-pelkes-prieigose-11-km",
+    "localPath": "routes/Aibutiškio_pelkės_prieigose_Labanore_11_km.gpx"
+  },
+  {
+    "title": "Paaliosės pilkapyno link (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/link-paalioses-pilkapyno-4-km",
+    "thumbnail": "https://files.trektours.app/2610/conversions/IMG_20201208_115241-02-01-300x300-gallery_thumb.jpg",
+    "lat": 54.790748964669,
+    "lng": 24.875862491391,
+    "location": "Elektrėnai",
+    "slug": "link-paalioses-pilkapyno-4-km",
+    "localPath": "routes/Paaliosės_pilkapyno_link_4_km.gpx"
+  },
+  {
+    "title": "Miško takais palei Nerį (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/misko-takais-palei-neri-7-km",
+    "thumbnail": "https://files.trektours.app/2609/conversions/9-1-300x300-gallery_thumb.jpg",
+    "lat": 54.808144826871,
+    "lng": 24.937186519792,
+    "location": "Elektrėnai",
+    "slug": "misko-takais-palei-neri-7-km",
+    "localPath": "routes/Miško_takais_palei_Nerį_7_km.gpx"
+  },
+  {
+    "title": "Nuo Pinyklos šaltinio iki Asiutiškių regyklos (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/nuo-pinyklos-saltinio-iki-asiutiskiu-regyklos-4-km",
+    "thumbnail": "https://files.trektours.app/2608/conversions/IMG_20201126_122235-01-300x300-gallery_thumb.jpg",
+    "lat": 54.773727088052,
+    "lng": 24.933370408111,
+    "location": "Elektrėnai",
+    "slug": "nuo-pinyklos-saltinio-iki-asiutiskiu-regyklos-4-km",
+    "localPath": "routes/Nuo_Pinyklos_šaltinio_iki_Asiutiškių_regyklos_4_km.gpx"
+  },
+  {
+    "title": "Ežerėlių draustinio takais (4 km)",
+    "url": "https://trektours.app/lt/marsrutas/ezereliu-draustinio-takais-4-km",
+    "thumbnail": "https://files.trektours.app/2607/conversions/10-300x300-gallery_thumb.jpg",
+    "lat": 54.768583639245,
+    "lng": 25.317220693682,
+    "location": "Vilnius",
+    "slug": "ezereliu-draustinio-takais-4-km",
+    "localPath": "routes/Ežerėlių_draustinio_takais_4_km.gpx"
+  },
+  {
+    "title": "Pažemio kraštovaizdžio draustinyje prie Labanoro (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/pazemio-krastovaizdzio-draustinyje-prie-labanoro-9-km",
+    "thumbnail": "https://files.trektours.app/2605/conversions/IMG_20201201_134801-2-300x300-gallery_thumb.jpg",
+    "lat": 55.24901493658,
+    "lng": 25.865258818181,
+    "location": "Švenčionių r.",
+    "slug": "pazemio-krastovaizdzio-draustinyje-prie-labanoro-9-km",
+    "localPath": "routes/Pažemio_kraštovaizdžio_draustinyje_prie_Labanoro_9_km.gpx"
+  },
+  {
+    "title": "Nuo Januliškio ir Šeškuškės palei Peršokšnos upę (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/nuo-januliskio-ir-seskuskes-palei-persoksnos-upe-15-km",
+    "thumbnail": "https://files.trektours.app/2604/conversions/20210515_133437-300x300-gallery_thumb.jpg",
+    "lat": 55.141803337098,
+    "lng": 25.871742202103,
+    "location": "Švenčionių r.",
+    "slug": "nuo-januliskio-ir-seskuskes-palei-persoksnos-upe-15-km",
+    "localPath": "routes/Nuo_Januliškio_ir_Šeškuškės_palei_Peršokšnos_upę_15_km.gpx"
+  },
+  {
+    "title": "Aplink Didįjį ir Mažąjį Siaurio ežerą (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/aplink-didiji-ir-mazaji-siaurio-ezera-13-km",
+    "thumbnail": "https://files.trektours.app/2603/conversions/20201129_105501-2-300x300-gallery_thumb.jpg",
+    "lat": 55.1846226968,
+    "lng": 25.777957165474,
+    "location": "Švenčionių r.",
+    "slug": "aplink-didiji-ir-mazaji-siaurio-ezera-13-km",
+    "localPath": "routes/Aplink_Didįjį_ir_Mažąjį_Siaurio_ežerą_13_km.gpx"
+  },
+  {
+    "title": "Palei Ūlą pro Kašėtų kaimą (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/palei-ula-pro-kasetu-kaima-13-km",
+    "thumbnail": "https://files.trektours.app/2602/conversions/IMG_20201121_152027-e1606406619278-300x300-gallery_thumb.jpg",
+    "lat": 54.078438936828,
+    "lng": 24.629520517311,
+    "location": "Varėnos r.",
+    "slug": "palei-ula-pro-kasetu-kaima-13-km",
+    "localPath": "routes/Palei_Ūlą_pro_Kašėtų_kaimą_13_km.gpx"
+  },
+  {
+    "title": "Palei Ūlą pro Zervynų etnografinį kaimą (28 km)",
+    "url": "https://trektours.app/lt/marsrutas/palei-ula-pro-zervynu-etnografini-kaima-28-km",
+    "thumbnail": "https://files.trektours.app/2601/conversions/IMG_20201121_140535-e1606406310980-300x300-gallery_thumb.jpg",
+    "lat": 54.090391679473,
+    "lng": 24.581602426529,
+    "location": "Varėnos r.",
+    "slug": "palei-ula-pro-zervynu-etnografini-kaima-28-km",
+    "localPath": "routes/Palei_Ūlą_pro_Zervynų_etnografinį_kaimą_28_km.gpx"
+  },
+  {
+    "title": "Neries regioninis parkas: už pažintinio tako ribų (16 km)",
+    "url": "https://trektours.app/lt/marsrutas/neries-regioninis-parkas-uz-pazintinio-tako-ribu-16-km",
+    "thumbnail": "https://files.trektours.app/2600/conversions/IMG_20201124_140153-e1606404765797-300x300-gallery_thumb.jpg",
+    "lat": 54.72699671096,
+    "lng": 25.054501853332,
+    "location": "Vilniaus r.",
+    "slug": "neries-regioninis-parkas-uz-pazintinio-tako-ribu-16-km",
+    "localPath": "routes/Neries_regioninis_parkas_už_pažintinio_tako_ribų_16_km.gpx"
+  },
+  {
+    "title": "Ilgio ežero miškų takais (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/ilgio-ezero-misku-takais-11-km",
+    "thumbnail": "https://files.trektours.app/2599/conversions/Dizainas-be-pavadinimo-2-300x300-gallery_thumb.jpg",
+    "lat": 54.042672766379,
+    "lng": 24.063316573249,
+    "location": "Druskininkai",
+    "slug": "ilgio-ezero-misku-takais-11-km",
+    "localPath": "routes/Ilgio_ežero_miškų_takais_11_km.gpx"
+  },
+  {
+    "title": "Uciekos draustinio kalvomis (20 km)",
+    "url": "https://trektours.app/lt/marsrutas/uciekos-draustinio-kalvomis-20-km",
+    "thumbnail": "https://files.trektours.app/2598/conversions/IMG_6824_3-1-e1603205287471-300x300-gallery_thumb.jpg",
+    "lat": 54.115386816022,
+    "lng": 24.168750658688,
+    "location": "Varėnos r.",
+    "slug": "uciekos-draustinio-kalvomis-20-km",
+    "localPath": "routes/Uciekos_draustinio_kalvomis_20_km.gpx"
+  },
+  {
+    "title": "Nemuno pašonėje Druskininkuose (32 km)",
+    "url": "https://trektours.app/lt/marsrutas/nemuno-pasoneje-druskininkuose-32-km",
+    "thumbnail": "https://files.trektours.app/2597/conversions/IMG_6858_3-e1603203433754-300x300-gallery_thumb.jpg",
+    "lat": 54.054005845828,
+    "lng": 23.968345970734,
+    "location": "Druskininkai",
+    "slug": "nemuno-pasoneje-druskininkuose-32-km",
+    "localPath": "routes/Nemuno_pašonėje_Druskininkuose_32_km.gpx"
+  },
+  {
+    "title": "Panemunio kaimelių takais (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/panemunio-kaimeliu-takais-17-km",
+    "thumbnail": "https://files.trektours.app/2596/conversions/IMG_6838_3-e1603204477979-300x300-gallery_thumb.jpg",
+    "lat": 54.059448813593,
+    "lng": 24.165112769515,
+    "location": "Druskininkai",
+    "slug": "panemunio-kaimeliu-takais-17-km",
+    "localPath": "routes/Panemunio_kaimelių_takais_17_km.gpx"
+  },
+  {
+    "title": "Atrandant pasakiškus Ašarėlio ežero krantus (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrandant-pasakiskus-asarelio-ezero-krantus-19-km",
+    "thumbnail": "https://files.trektours.app/2595/conversions/IMG_6612_3-e1603201262495-300x300-gallery_thumb.jpg",
+    "lat": 54.014338152764,
+    "lng": 24.064029377553,
+    "location": "Druskininkai",
+    "slug": "atrandant-pasakiskus-asarelio-ezero-krantus-19-km",
+    "localPath": "routes/Atrandant_pasakiškus_Ašarėlio_ežero_krantus_19_km.gpx"
+  },
+  {
+    "title": "Link dviejų ežerų: Juodajo ir Baltajo Bilsų (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/link-dvieju-ezeru-juodajo-ir-baltajo-bilsu-17-km",
+    "thumbnail": "https://files.trektours.app/2594/conversions/IMG_6802_3-e1603200356377-300x300-gallery_thumb.jpg",
+    "lat": 54.037581755061,
+    "lng": 23.912238593147,
+    "location": "Druskininkai",
+    "slug": "link-dvieju-ezeru-juodajo-ir-baltajo-bilsu-17-km",
+    "localPath": "routes/Link_dviejų_ežerų_Juodajo_ir_Baltajo_Bilsų_17_km.gpx"
+  },
+  {
+    "title": "Palei tris Druskininkų ežerus: Grūtą, Ašarėlį ir Kermušiją (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/palei-tris-druskininku-ezerus-gruta-asareli-ir-kermusija-18-km",
+    "thumbnail": "https://files.trektours.app/2593/conversions/IMG_6770_3-e1603199057159-300x300-gallery_thumb.jpg",
+    "lat": 54.015074382184,
+    "lng": 24.094717001931,
+    "location": "Druskininkai",
+    "slug": "palei-tris-druskininku-ezerus-gruta-asareli-ir-kermusija-18-km",
+    "localPath": "routes/Palei_tris_Druskininkų_ežerus_Grūtą_Ašarėlį_ir_Kermušiją_18_km.gpx"
+  },
+  {
+    "title": "Tytuvėnų miestelio ir ežerų takais (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/tytuvenu-miestelio-ir-ezeru-takais-10-km",
+    "thumbnail": "https://files.trektours.app/2590/conversions/Copy-of-IMG_20200619_101943-e1593520564837-300x300-gallery_thumb.jpg",
+    "lat": 55.602748247591,
+    "lng": 23.201893471242,
+    "location": "Kelmės r.",
+    "slug": "tytuvenu-miestelio-ir-ezeru-takais-10-km",
+    "localPath": "routes/Tytuvėnų_miestelio_ir_ežerų_takais_10_km.gpx"
+  },
+  {
+    "title": "Neturistinė Dubysa (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/neturistine-dubysa-15-km",
+    "thumbnail": "https://files.trektours.app/2589/conversions/Copy-of-IMG_20200609_112229-e1593518275306-300x300-gallery_thumb.jpg",
+    "lat": 55.70669558966,
+    "lng": 23.079915474248,
+    "location": "Kelmės r.",
+    "slug": "neturistine-dubysa-15-km",
+    "localPath": "routes/Neturistinė_Dubysa_15_km.gpx"
+  },
+  {
+    "title": "Dubysos vingių slėniais (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/dubysos-vingiu-sleniais-17-km",
+    "thumbnail": "https://files.trektours.app/2588/conversions/„IMG_20200609_102903.jpg“-kopija-e1593517287438-300x300-gallery_thumb.jpg",
+    "lat": 55.745427164982,
+    "lng": 23.098177670055,
+    "location": "Šiaulių r.",
+    "slug": "dubysos-vingiu-sleniais-17-km",
+    "localPath": "routes/Dubysos_vingių_slėniais_17_km.gpx"
+  },
+  {
+    "title": "Iššūkiai Margininkų draustinyje (23 km)",
+    "url": "https://trektours.app/lt/marsrutas/issukiai-margininku-draustinyje-23-km",
+    "thumbnail": "https://files.trektours.app/2587/conversions/IMG_20200530_182319-1-scaled-e1592295893426-300x300-gallery_thumb.jpg",
+    "lat": 56.156699041743,
+    "lng": 21.271939401417,
+    "location": "Skuodo r.",
+    "slug": "issukiai-margininku-draustinyje-23-km",
+    "localPath": "routes/Iššūkiai_Margininkų_draustinyje_23_km.gpx"
+  },
+  {
+    "title": "Bezdonių miškuose Žalgirio mūšio paminėjimo link (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/bezdoniu-miskuose-link-rekordinio-uzraso-zalgirio-musiui-11-km",
+    "thumbnail": "https://files.trektours.app/2586/conversions/IMG_20200603_184116-scaled-e1591895130952-300x300-gallery_thumb.jpg",
+    "lat": 54.80112976304,
+    "lng": 25.544221647809,
+    "location": "Vilniaus r.",
+    "slug": "bezdoniu-miskuose-link-rekordinio-uzraso-zalgirio-musiui-11-km",
+    "localPath": "routes/Bezdonių_miškuose_Žalgirio_mūšio_paminėjimo_link_11_km.gpx"
+  },
+  {
+    "title": "Atokiais Bezdonių apylinkių takais (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/atokiais-bezdoniu-apylinkiu-takais-17-km",
+    "thumbnail": "https://files.trektours.app/2585/conversions/IMG_20200603_194653-scaled-e1591894450410-300x300-gallery_thumb.jpg",
+    "lat": 54.815767813462,
+    "lng": 25.476579101225,
+    "location": "Vilniaus r.",
+    "slug": "atokiais-bezdoniu-apylinkiu-takais-17-km",
+    "localPath": "routes/Atokiais_Bezdonių_apylinkių_takais_17_km.gpx"
+  },
+  {
+    "title": "Ignalinos vietinių gyventojų takais (5 km)",
+    "url": "https://trektours.app/lt/marsrutas/ignalinos-vietiniu-gyventoju-takais-5-km",
+    "thumbnail": "https://files.trektours.app/2584/conversions/Copy-of-IMG_20200602_085338-1-300x300-gallery_thumb.jpg",
+    "lat": 55.349989726538,
+    "lng": 26.158695965413,
+    "location": "Ignalinos r.",
+    "slug": "ignalinos-vietiniu-gyventoju-takais-5-km",
+    "localPath": "routes/Ignalinos_vietinių_gyventojų_takais_5_km.gpx"
+  },
+  {
+    "title": "Palei paslaptingą Ilgio ežerą link Vidiškių (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/palei-paslaptinga-ilgio-ezera-link-vidiskiu-13-km",
+    "thumbnail": "https://files.trektours.app/2583/conversions/Copy-of-IMG_20200531_093311-scaled-e1591892004236-300x300-gallery_thumb.jpg",
+    "lat": 55.358001079745,
+    "lng": 26.197619850227,
+    "location": "Ignalinos r.",
+    "slug": "palei-paslaptinga-ilgio-ezera-link-vidiskiu-13-km",
+    "localPath": "routes/Palei_paslaptingą_Ilgio_ežerą_link_Vidiškių_13_km.gpx"
+  },
+  {
+    "title": "Stripeikiai  –  senovės bitininkystės takais (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/stripeikiai-senoves-bitininkystes-takais-13-km",
+    "thumbnail": "https://files.trektours.app/2582/conversions/Copy-of-IMG_20200601_163921-scaled-e1591356842933-300x300-gallery_thumb.jpg",
+    "lat": 55.408208754853,
+    "lng": 25.948950396807,
+    "location": "Ignalinos r.",
+    "slug": "stripeikiai-senoves-bitininkystes-takais-13-km",
+    "localPath": "routes/Stripeikiai_senovės_bitininkystės_takais_13_km.gpx"
+  },
+  {
+    "title": "Aukštaitijos nacionalinio parko širdyje – ežerų takais  (22 km)",
+    "url": "https://trektours.app/lt/marsrutas/aukstaitijos-nacionalinio-parko-sirdyje-ezeru-takais-22-km",
+    "thumbnail": "https://files.trektours.app/2581/conversions/Copy-of-IMG_20200601_140430-scaled-e1591355131700-300x300-gallery_thumb.jpg",
+    "lat": 55.369999689237,
+    "lng": 26.024543815687,
+    "location": "Ignalinos r.",
+    "slug": "aukstaitijos-nacionalinio-parko-sirdyje-ezeru-takais-22-km",
+    "localPath": "routes/Aukštaitijos_nacionalinio_parko_širdyje_ežerų_takais_22_km.gpx"
+  },
+  {
+    "title": "Legendomis apipinta Šiaulės žemė (22 km)",
+    "url": "https://trektours.app/lt/marsrutas/legendomis-apipinta-siaules-zeme-22-km",
+    "thumbnail": "https://files.trektours.app/2580/conversions/Copy-of-IMG_20200529_114252-e1606725085911-300x300-gallery_thumb.jpg",
+    "lat": 55.625196060757,
+    "lng": 23.379940222363,
+    "location": "Radviliškio r.",
+    "slug": "legendomis-apipinta-siaules-zeme-22-km",
+    "localPath": "routes/Legendomis_apipinta_Šiaulės_žemė_22_km.gpx"
+  },
+  {
+    "title": "Rokantiškių kalvomis link Kučkuriškių piliakalnio (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/rokantiskiu-kalvomis-link-kuckuriskiu-piliakalnio-8-km",
+    "thumbnail": "https://files.trektours.app/2579/conversions/15-300x300-gallery_thumb.jpg",
+    "lat": 54.700465932531,
+    "lng": 25.370841224514,
+    "location": "Vilnius",
+    "slug": "rokantiskiu-kalvomis-link-kuckuriskiu-piliakalnio-8-km",
+    "localPath": "routes/Rokantiškių_kalvomis_link_Kučkuriškių_piliakalnio_8_km.gpx"
+  },
+  {
+    "title": "Verkių regioninio parko šlaitais (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/verkiu-regioninio-parko-slaitais-9-km",
+    "thumbnail": "https://files.trektours.app/2574/conversions/IMG_20200520_104221-300x300-gallery_thumb.jpg",
+    "lat": 54.738100803734,
+    "lng": 25.287604745377,
+    "location": "Vilnius",
+    "slug": "verkiu-regioninio-parko-slaitais-9-km",
+    "localPath": "routes/Verkių_regioninio_parko_šlaitais_9_km.gpx"
+  },
+  {
+    "title": "Šimonių girioje link išnykusio kaimo ir aukštapelkės (11 km)",
+    "url": "https://trektours.app/lt/marsrutas/simoniu-girioje-link-isnykusio-kaimo-ir-aukstapelkes-11-km",
+    "thumbnail": "https://files.trektours.app/2573/conversions/6-1-scaled-e1590168545424-300x300-gallery_thumb.jpg",
+    "lat": 55.690195771671,
+    "lng": 25.248151217601,
+    "location": "Anykščių r.",
+    "slug": "simoniu-girioje-link-isnykusio-kaimo-ir-aukstapelkes-11-km",
+    "localPath": "routes/Šimonių_girioje_link_išnykusio_kaimo_ir_aukštapelkės_11_km.gpx"
+  },
+  {
+    "title": "Atrandant Nidos gamtos lobynus (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrandant-nidos-gamtos-lobynus-8-km",
+    "thumbnail": "https://files.trektours.app/2572/conversions/56-SUMMER-2-300x300-gallery_thumb.jpg",
+    "lat": 55.297523825243,
+    "lng": 20.991139876881,
+    "location": "Neringa",
+    "slug": "atrandant-nidos-gamtos-lobynus-8-km",
+    "localPath": "routes/Atrandant_Nidos_gamtos_lobynus_8_km.gpx"
+  },
+  {
+    "title": "Miškais Platelių ežero pašonėje (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/miskais-plateliu-ezero-pasoneje-14-km",
+    "thumbnail": "https://files.trektours.app/2571/conversions/IMG_20200516_145952-scaled-e1590145815567-300x300-gallery_thumb.jpg",
+    "lat": 56.038052796592,
+    "lng": 21.895846015536,
+    "location": "Plungės r.",
+    "slug": "miskais-plateliu-ezero-pasoneje-14-km",
+    "localPath": "routes/Miškais_Platelių_ežero_pašonėje_14_km.gpx"
+  },
+  {
+    "title": "Iš Gudelių Sudervėlės ir Neries krantais (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/is-gudeliu-suderveles-ir-neries-krantais-8-km",
+    "thumbnail": "https://files.trektours.app/2570/conversions/IMG_20200511_083718-1-300x300-gallery_thumb.jpg",
+    "lat": 54.679957569135,
+    "lng": 25.17528382293,
+    "location": "Vilnius",
+    "slug": "is-gudeliu-suderveles-ir-neries-krantais-8-km",
+    "localPath": "routes/Iš_Gudelių_Sudervėlės_ir_Neries_krantais_8_km.gpx"
+  },
+  {
+    "title": "Pilaitės vandens ir vėjo malūnų link (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/link-pilaites-vandens-ir-vejo-malunu-7-km",
+    "thumbnail": "https://files.trektours.app/2569/conversions/Link-Pilaites-300x300-gallery_thumb.jpg",
+    "lat": 54.695507053991,
+    "lng": 25.194861662718,
+    "location": "Vilnius",
+    "slug": "link-pilaites-vandens-ir-vejo-malunu-7-km",
+    "localPath": "routes/Pilaitės_vandens_ir_vėjo_malūnų_link_7_km.gpx"
+  },
+  {
+    "title": "Salanto upės slėnio takais (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/salanto-upes-slenio-takais-6-km",
+    "thumbnail": "https://files.trektours.app/2568/conversions/IMG_20200509_180835-2-e1606737514240-300x300-gallery_thumb.jpg",
+    "lat": 56.020442003219,
+    "lng": 21.546302438135,
+    "location": "Kretingos r.",
+    "slug": "salanto-upes-slenio-takais-6-km",
+    "localPath": "routes/Salanto_upės_slėnio_takais_6_km.gpx"
+  },
+  {
+    "title": "Kuršių nerijos laukinė magija (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/kursiu-nerijos-laukine-magija-19-km",
+    "thumbnail": "https://files.trektours.app/2567/conversions/IMG_20200511_163829-scaled-e1589464066433-300x300-gallery_thumb.jpg",
+    "lat": 55.662959650618,
+    "lng": 21.125582430462,
+    "location": "Klaipėda",
+    "slug": "kursiu-nerijos-laukine-magija-19-km",
+    "localPath": "routes/Kuršių_nerijos_laukinė_magija_19_km.gpx"
+  },
+  {
+    "title": "Šventosios upės vingiais Būtingėje (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/sventosios-upes-vingiais-butingeje-15-km",
+    "thumbnail": "https://files.trektours.app/2566/conversions/d-300x300-gallery_thumb.jpg",
+    "lat": 56.055667798665,
+    "lng": 21.13255400386,
+    "location": "Palanga",
+    "slug": "sventosios-upes-vingiais-butingeje-15-km",
+    "localPath": "routes/Šventosios_upės_vingiais_Būtingėje_15_km.gpx"
+  },
+  {
+    "title": "Atrandant didžiausią Lietuvos salą – Rusnę (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/atrandant-didziausia-lietuvos-sala-rusne-14-km",
+    "thumbnail": "https://files.trektours.app/2563/conversions/Copy-of-IMG_20200506_160453-e1606484311243-300x300-gallery_thumb.jpg",
+    "lat": 55.305670975431,
+    "lng": 21.364073453442,
+    "location": "Šilutės r.",
+    "slug": "atrandant-didziausia-lietuvos-sala-rusne-14-km",
+    "localPath": "routes/Atrandant_didžiausią_Lietuvos_salą_Rusnę_14_km.gpx"
+  },
+  {
+    "title": "Kas slypi toliau už Olando kepurės (6 km)",
+    "url": "https://trektours.app/lt/marsrutas/kas-slypi-toliau-uz-olando-kepures-6-km",
+    "thumbnail": "https://files.trektours.app/2562/conversions/IMG_20200506_110120-scaled-e1588941016911-300x300-gallery_thumb.jpg",
+    "lat": 55.789438812188,
+    "lng": 21.070968986835,
+    "location": "Klaipėdos r.",
+    "slug": "kas-slypi-toliau-uz-olando-kepures-6-km",
+    "localPath": "routes/Kas_slypi_toliau_už_Olando_kepurės_6_km.gpx"
+  },
+  {
+    "title": "Skališkių ola ir aplink esantys šaltiniai (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/skaliskiu-ola-ir-aplink-esantys-saltiniai-9-km",
+    "thumbnail": "https://files.trektours.app/2560/conversions/Copy-of-IMG_20200501_154511-300x300-gallery_thumb.jpg",
+    "lat": 54.880248120624,
+    "lng": 25.581760624468,
+    "location": "Vilniaus r.",
+    "slug": "skaliskiu-ola-ir-aplink-esantys-saltiniai-9-km",
+    "localPath": "routes/Skališkių_ola_ir_aplink_esantys_šaltiniai_9_km.gpx"
+  },
+  {
+    "title": "Dumsių giria, kur kopos randasi miške (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/dumsiu-giria-kur-kopos-randasi-miske-10-km",
+    "thumbnail": "https://files.trektours.app/2517/conversions/IMG_20200506_142630-scaled-e1588906805976-300x300-gallery_thumb.jpg",
+    "lat": 54.989860761236,
+    "lng": 24.319293662952,
+    "location": "Jonavos r.",
+    "slug": "dumsiu-giria-kur-kopos-randasi-miske-10-km",
+    "localPath": "routes/Dumsių_giria_kur_kopos_randasi_miške_10_km.gpx"
+  },
+  {
+    "title": "Braziūkų pušynų takais link liepos „Motinėlės“ (17 km)",
+    "url": "https://trektours.app/lt/marsrutas/braziuku-pusynu-takais-link-liepos-motineles-17-km",
+    "thumbnail": "https://files.trektours.app/2556/conversions/Copy-of-IMG_20200430_142109-300x300-gallery_thumb.jpg",
+    "lat": 54.886430387296,
+    "lng": 23.442182753556,
+    "location": "Kauno r.",
+    "slug": "braziuku-pusynu-takais-link-liepos-motineles-17-km",
+    "localPath": "routes/Braziūkų_pušynų_takais_link_liepos_Motinėlės_17_km.gpx"
+  },
+  {
+    "title": "Punios miestelio takais (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/punios-miestelio-takais-9-km",
+    "thumbnail": "https://files.trektours.app/2555/conversions/IMG_20200428_111909-scaled-e1588332370276-300x300-gallery_thumb.jpg",
+    "lat": 54.510180866365,
+    "lng": 24.073675223424,
+    "location": "Alytaus r.",
+    "slug": "punios-miestelio-takais-9-km",
+    "localPath": "routes/Punios_miestelio_takais_9_km.gpx"
+  },
+  {
+    "title": "Punios šilo ąžuolų alėja (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/punios-silo-azuolu-aleja-8-km",
+    "thumbnail": "https://files.trektours.app/2554/conversions/IMG_20200429_125429-scaled-e1588330317581-300x300-gallery_thumb.jpg",
+    "lat": 54.512985338603,
+    "lng": 24.062741447017,
+    "location": "Alytaus r.",
+    "slug": "punios-silo-azuolu-aleja-8-km",
+    "localPath": "routes/Punios_šilo_ąžuolų_alėja_8_km.gpx"
+  },
+  {
+    "title": "Kita Turniškių pusė (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/kita-turniskiu-puse-7-km",
+    "thumbnail": "https://files.trektours.app/2552/conversions/Kita-Turniskiu-puse-300x300-gallery_thumb.jpg",
+    "lat": 54.758189155868,
+    "lng": 25.317215063714,
+    "location": "Vilnius",
+    "slug": "kita-turniskiu-puse-7-km",
+    "localPath": "routes/Kita_Turniškių_pusė_7_km.gpx"
+  },
+  {
+    "title": "Vanaginės geomorfologinio draustinio kalvomis (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/vanagines-geomorfologinio-draustinio-kalvomis-9-km",
+    "thumbnail": "https://files.trektours.app/2551/conversions/Copy-of-IMG_20200428_145527_2-1-300x300-gallery_thumb.jpg",
+    "lat": 54.782729410466,
+    "lng": 25.25397424596,
+    "location": "Vilniaus r.",
+    "slug": "vanagines-geomorfologinio-draustinio-kalvomis-9-km",
+    "localPath": "routes/Vanaginės_geomorfologinio_draustinio_kalvomis_9_km.gpx"
+  },
+  {
+    "title": "Neries ir Žeimenos upių santaka (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/neries-ir-zeimenos-upiu-santaka-15-km",
+    "thumbnail": "https://files.trektours.app/2550/conversions/IMG_20200718_123209-e1606733854306-300x300-gallery_thumb.jpg",
+    "lat": 54.922410445676,
+    "lng": 25.659738590484,
+    "location": "Švenčionių r.",
+    "slug": "neries-ir-zeimenos-upiu-santaka-15-km",
+    "localPath": "routes/Neries_ir_Žeimenos_upių_santaka_15_km.gpx"
+  },
+  {
+    "title": "Kurtuvėnų regioninio parko takais nuo Bijotės ežero (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/kurtuvenu-regioninio-parko-takais-nuo-bijotes-ezero-9km",
+    "thumbnail": "https://files.trektours.app/2549/conversions/2c8ca74e-15bd-42ce-91d7-f7ee2baea051_2-1-e1604595858210-300x300-gallery_thumb.jpg",
+    "lat": 55.785280543971,
+    "lng": 23.035835196691,
+    "location": "Kelmės r.",
+    "slug": "kurtuvenu-regioninio-parko-takais-nuo-bijotes-ezero-9km",
+    "localPath": "routes/Kurtuvėnų_regioninio_parko_takais_nuo_Bijotės_ežero_9_km.gpx"
+  },
+  {
+    "title": "Miško takais nuo Juodlės (12 km)",
+    "url": "https://trektours.app/lt/marsrutas/misko-takais-nuo-juodles-12-km",
+    "thumbnail": "https://files.trektours.app/2548/conversions/IMG_1703-scaled-e1588151880574-300x300-gallery_thumb.jpg",
+    "lat": 55.809302061767,
+    "lng": 22.945194229473,
+    "location": "Kelmės r.",
+    "slug": "misko-takais-nuo-juodles-12-km",
+    "localPath": "routes/Miško_takais_nuo_Juodlės_12_km.gpx"
+  },
+  {
+    "title": "Miško keliukais tarp dviejų draustinių (13 km)",
+    "url": "https://trektours.app/lt/marsrutas/misko-keliukais-tarp-dvieju-draustiniu-13km",
+    "thumbnail": "https://files.trektours.app/2547/conversions/Copy-of-IMG_20200424_155755-300x300-gallery_thumb.jpg",
+    "lat": 54.783623198387,
+    "lng": 25.595843567058,
+    "location": "Vilniaus r.",
+    "slug": "misko-keliukais-tarp-dvieju-draustiniu-13km",
+    "localPath": "routes/Miško_keliukais_tarp_dviejų_draustinių_13_km.gpx"
+  },
+  {
+    "title": "Dzūkijos nacionalinio parko laukiniais takais (26 km)",
+    "url": "https://trektours.app/lt/marsrutas/dzukijos-nacionalinio-parko-laukiniais-takais-26-km",
+    "thumbnail": "https://files.trektours.app/2545/conversions/Copy-of-IMG_20200417_175250-300x300-gallery_thumb.jpg",
+    "lat": 54.075412569175,
+    "lng": 24.475768898325,
+    "location": "Varėnos r.",
+    "slug": "dzukijos-nacionalinio-parko-laukiniais-takais-26-km",
+    "localPath": "routes/Dzūkijos_nacionalinio_parko_laukiniais_takais_26_km.gpx"
+  },
+  {
+    "title": "Nuslinkusio ledyno išdaigomis Griovių draustinyje (12 km)",
+    "url": "https://trektours.app/lt/marsrutas/nuslinkusio-ledyno-isdaigomis-grioviu-draustinyje-12-km",
+    "thumbnail": "https://files.trektours.app/2544/conversions/Copy-of-IMG_20200414_102150_2-e1604661287714-300x300-gallery_thumb.jpg",
+    "lat": 54.686664313078,
+    "lng": 25.131807036337,
+    "location": "Vilniaus r.",
+    "slug": "nuslinkusio-ledyno-isdaigomis-grioviu-draustinyje-12-km",
+    "localPath": "routes/Nuslinkusio_ledyno_išdaigomis_Griovių_draustinyje_12_km.gpx"
+  },
+  {
+    "title": "Mitais palei Lietuvos vardo kilmę – Lietavą (18 km)",
+    "url": "https://trektours.app/lt/marsrutas/mitais-palei-lietuvos-vardo-kilme-lietava-18-km",
+    "thumbnail": "https://files.trektours.app/2543/conversions/Copy-of-IMG_20200416_154641-1-300x300-gallery_thumb.jpg",
+    "lat": 55.027474256617,
+    "lng": 24.497038152115,
+    "location": "Jonavos r.",
+    "slug": "mitais-palei-lietuvos-vardo-kilme-lietava-18-km",
+    "localPath": "routes/Mitais_palei_Lietuvos_vardo_kilmę_Lietavą_18_km.gpx"
+  },
+  {
+    "title": "Neries skardžiais ir atodangomis (10 km)",
+    "url": "https://trektours.app/lt/marsrutas/neries-skardziais-ir-atodangomis-10-km",
+    "thumbnail": "https://files.trektours.app/2542/conversions/20200421_142734-300x300-gallery_thumb.jpg",
+    "lat": 54.834688923193,
+    "lng": 25.386868366281,
+    "location": "Vilniaus r.",
+    "slug": "neries-skardziais-ir-atodangomis-10-km",
+    "localPath": "routes/Neries_skardžiais_ir_atodangomis_10_km.gpx"
+  },
+  {
+    "title": "Gerviraisčio pelkės takais (8 km)",
+    "url": "https://trektours.app/lt/marsrutas/gerviraiscio-pelkes-takais-8-km",
+    "thumbnail": "https://files.trektours.app/2540/conversions/IMG_20200414_160542-scaled-e1587145020533-300x300-gallery_thumb.jpg",
+    "lat": 54.896558715872,
+    "lng": 24.96933650189,
+    "location": "Širvintų r.",
+    "slug": "gerviraiscio-pelkes-takais-8-km",
+    "localPath": "routes/Gerviraisčio_pelkės_takais_8_km.gpx"
+  },
+  {
+    "title": "„Dzūkiškais“ miškais link Bartkuškio kopos (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/dzukiskais-miskais-link-bartkuskio-kopos-15-km",
+    "thumbnail": "https://files.trektours.app/2539/conversions/Copy-of-IMG_20200414_153138-1-300x300-gallery_thumb.jpg",
+    "lat": 54.890205736675,
+    "lng": 24.935476961352,
+    "location": "Širvintų r.",
+    "slug": "dzukiskais-miskais-link-bartkuskio-kopos-15-km",
+    "localPath": "routes/Dzūkiškais_miškais_link_Bartkuškio_kopos_15_km.gpx"
+  },
+  {
+    "title": "Linksmieji Panerių kalneliai (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/linksmieji-paneriu-kalneliai-15-km",
+    "thumbnail": "https://files.trektours.app/2538/conversions/Copy-of-IMG_20200407_183724_2-e1604661485377-300x300-gallery_thumb.jpg",
+    "lat": 54.635970027806,
+    "lng": 25.225375858647,
+    "location": "Vilnius",
+    "slug": "linksmieji-paneriu-kalneliai-15-km",
+    "localPath": "routes/Linksmieji_Panerių_kalneliai_15_km.gpx"
+  },
+  {
+    "title": "Iššūkis Alionių pelkėje (7 km)",
+    "url": "https://trektours.app/lt/marsrutas/issukis-alioniu-pelkeje-7-km",
+    "thumbnail": "https://files.trektours.app/2537/conversions/IMG_20200405_125546-scaled-e1586537551307-300x300-gallery_thumb.jpg",
+    "lat": 55.025565013148,
+    "lng": 25.153023244067,
+    "location": "Širvintų r.",
+    "slug": "issukis-alioniu-pelkeje-7-km",
+    "localPath": "routes/Iššūkis_Alionių_pelkėje_7_km.gpx"
+  },
+  {
+    "title": "Dubravos miškais (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/dubravos-miskais-15-km",
+    "thumbnail": "https://files.trektours.app/2536/conversions/IMG_3185-scaled-e1586903519341-300x300-gallery_thumb.jpg",
+    "lat": 54.839955366786,
+    "lng": 24.060145935247,
+    "location": "Kauno r.",
+    "slug": "dubravos-miskais-15-km",
+    "localPath": "routes/Dubravos_miškais_15_km.gpx"
+  },
+  {
+    "title": "Kauno mariomis iš Žiegždrių (15 km)",
+    "url": "https://trektours.app/lt/marsrutas/kauno-mariomis-is-ziegzdriu-15-km",
+    "thumbnail": "https://files.trektours.app/2535/conversions/IMG_20200403_103221-scaled-e1586904002996-300x300-gallery_thumb.jpg",
+    "lat": 54.873430588735,
+    "lng": 24.053864414417,
+    "location": "Kauno r.",
+    "slug": "kauno-mariomis-is-ziegzdriu-15-km",
+    "localPath": "routes/Kauno_mariomis_iš_Žiegždrių_15_km.gpx"
+  },
+  {
+    "title": "Paskui Strėvos upę Spindžiaus ežero link (14 km)",
+    "url": "https://trektours.app/lt/marsrutas/paskui-strevos-upe-link-spindziaus-ezero-14-km",
+    "thumbnail": "https://files.trektours.app/2504/conversions/Copy-of-IMG_20200402_124514-300x300-gallery_thumb.jpg",
+    "lat": 54.573099915877,
+    "lng": 24.690488827239,
+    "location": "Trakų r.",
+    "slug": "paskui-strevos-upe-link-spindziaus-ezero-14-km",
+    "localPath": "routes/Paskui_Strėvos_upę_Spindžiaus_ežero_link_14_km.gpx"
+  },
+  {
+    "title": "Kulautuvos miškais (12 km)",
+    "url": "https://trektours.app/lt/marsrutas/kulautuvos-miskais-12-km",
+    "thumbnail": "https://files.trektours.app/2534/conversions/kulautuva-tituline-300x300-gallery_thumb.jpg",
+    "lat": 54.94430162535,
+    "lng": 23.66729124239,
+    "location": "Kauno r.",
+    "slug": "kulautuvos-miskais-12-km",
+    "localPath": "routes/Kulautuvos_miškais_12_km.gpx"
+  },
+  {
+    "title": "Panerių kalvomis į Gariūnus (9 km)",
+    "url": "https://trektours.app/lt/marsrutas/paneriu-kalvomis-i-gariunus-9-km",
+    "thumbnail": "https://files.trektours.app/2533/conversions/20200407_173517-e1617277118527-300x300-gallery_thumb.jpg",
+    "lat": 54.648950255268,
+    "lng": 25.180855978788,
+    "location": "Vilnius",
+    "slug": "paneriu-kalvomis-i-gariunus-9-km",
+    "localPath": "routes/Panerių_kalvomis_į_Gariūnus_9_km.gpx"
+  },
+  {
+    "title": "Labanoro girios takais (34 km)",
+    "url": "https://trektours.app/lt/marsrutas/labanoro-girios-takais-34-km",
+    "thumbnail": "https://files.trektours.app/2532/conversions/DSC07602-scaled-e1587507826929-300x300-gallery_thumb.jpg",
+    "lat": 55.165184629107,
+    "lng": 25.928272037218,
+    "location": "Švenčionių r.",
+    "slug": "labanoro-girios-takais-34-km",
+    "localPath": "routes/Labanoro_girios_takais_34_km.gpx"
+  },
+  {
+    "title": "Aplink Baltuosius ir Juoduosius Lakajų ežerus (35 km)",
+    "url": "https://trektours.app/lt/marsrutas/aplink-baltuosius-ir-juoduosius-lakaju-ezerus-35-km",
+    "thumbnail": "https://files.trektours.app/2531/conversions/Copy-of-IMG_20200326_123813-e1606479788457-300x300-gallery_thumb.jpg",
+    "lat": 55.203133527285,
+    "lng": 25.609350300637,
+    "location": "Molėtų r.",
+    "slug": "aplink-baltuosius-ir-juoduosius-lakaju-ezerus-35-km",
+    "localPath": "routes/Aplink_Baltuosius_ir_Juoduosius_Lakajų_ežerus_35_km.gpx"
+  },
+  {
+    "title": "Vandens mylėtojams (palei 8 ežerus) (22 km)",
+    "url": "https://trektours.app/lt/marsrutas/vandens-myletojams-palei-8-ezerus-22-km",
+    "thumbnail": "https://files.trektours.app/2530/conversions/2-2-300x300-gallery_thumb.jpg",
+    "lat": 54.772303792965,
+    "lng": 25.409599115477,
+    "location": "Vilnius",
+    "slug": "vandens-myletojams-palei-8-ezerus-22-km",
+    "localPath": "routes/Vandens_mylėtojams_palei_8_ežerus_22_km.gpx"
+  },
+  {
+    "title": "Aplink vakarinę Asvejos pakrantę (20 km)",
+    "url": "https://trektours.app/lt/marsrutas/aplink-vakarine-asvejos-pakrante-20-km",
+    "thumbnail": "https://files.trektours.app/2529/conversions/Copy-of-20180827_121945-300x300-gallery_thumb.jpg",
+    "lat": 55.060269099672,
+    "lng": 25.421754570749,
+    "location": "Molėtų r.",
+    "slug": "aplink-vakarine-asvejos-pakrante-20-km",
+    "localPath": "routes/Aplink_vakarinę_Asvejos_pakrantę_20_km.gpx"
+  },
+  {
+    "title": "Aplink rytinę Asvejos pakrantę (19 km)",
+    "url": "https://trektours.app/lt/marsrutas/aplink-rytine-asvejos-pakrante-19-km",
+    "thumbnail": "https://files.trektours.app/2528/conversions/20200328_100131-scaled-e1586544647580-300x300-gallery_thumb.jpg",
+    "lat": 55.000392903825,
+    "lng": 25.6171672126,
+    "location": "Švenčionių r.",
+    "slug": "aplink-rytine-asvejos-pakrante-19-km",
+    "localPath": "routes/Aplink_rytinę_Asvejos_pakrantę_19_km.gpx"
+  }
+];
+    const center = [55.119909845023436, 24.114417627194005];
+    const map = L.map('map').setView(center, 7);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const markers = [];
+    const markerGroup = L.layerGroup().addTo(map);
+
+    function renderMarkers(filterValue = '') {
+      markerGroup.clearLayers();
+      const value = filterValue.toLowerCase();
+      let visible = 0;
+      for (const route of routes) {
+        if (value && !route.title.toLowerCase().includes(value) &&
+            !(route.location || '').toLowerCase().includes(value)) {
+          continue;
+        }
+        const marker = L.marker([route.lat, route.lng]);
+        const thumb = route.thumbnail ? `<img src="${route.thumbnail}" alt="Thumb" loading="lazy" />` : '';
+        const localLink = route.localPath
+          ? `<p><a href="${route.localPath}" target="_blank" rel="noopener">Open local GPX ↗</a></p>`
+          : '';
+        const remoteLink = route.url
+          ? `<p><a href="${route.url}" target="_blank" rel="noopener">Open on Trektours ↗</a></p>`
+          : '';
+        marker.bindPopup(`
+          <div class="route-popup">
+            ${thumb}
+            <h3>${route.title}</h3>
+            <p>${route.location || ''}</p>
+            ${localLink}
+            ${remoteLink}
+          </div>
+        `);
+        marker.addTo(markerGroup);
+        markers.push(marker);
+        visible += 1;
+      }
+      document.getElementById('routeCount').textContent = `Showing ${visible} / ${routes.length} routes`;
+    }
+
+    renderMarkers();
+
+    document.getElementById('filterInput').addEventListener('input', (event) => {
+      renderMarkers(event.target.value);
+    });
+  </script>
+</body>
+</html>
