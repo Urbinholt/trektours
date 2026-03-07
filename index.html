@@ -2695,9 +2695,51 @@
 
     const markers = [];
     const markerGroup = L.layerGroup().addTo(map);
+    let routePreviewLayer = null;
+
+    function parseGpxToCoords(gpxText) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(gpxText, 'text/xml');
+      const coords = [];
+      const trkpts = doc.querySelectorAll('trkpt');
+      for (const pt of trkpts) {
+        const lat = parseFloat(pt.getAttribute('lat'));
+        const lon = parseFloat(pt.getAttribute('lon'));
+        if (!isNaN(lat) && !isNaN(lon)) coords.push([lat, lon]);
+      }
+      return coords;
+    }
+
+    function showRoutePreview(route) {
+      if (!route.localPath) return;
+      fetch(route.localPath)
+        .then(r => r.text())
+        .then(gpxText => {
+          const coords = parseGpxToCoords(gpxText);
+          if (coords.length < 2) return;
+          if (routePreviewLayer) {
+            map.removeLayer(routePreviewLayer);
+          }
+          routePreviewLayer = L.polyline(coords, {
+            color: '#2563eb',
+            weight: 4,
+            opacity: 0.8
+          }).addTo(map);
+          map.fitBounds(routePreviewLayer.getBounds(), { padding: [30, 30], maxZoom: 14 });
+        })
+        .catch(() => {});
+    }
+
+    function clearRoutePreview() {
+      if (routePreviewLayer) {
+        map.removeLayer(routePreviewLayer);
+        routePreviewLayer = null;
+      }
+    }
 
     function renderMarkers(filterValue = '') {
       markerGroup.clearLayers();
+      clearRoutePreview();
       const value = filterValue.toLowerCase();
       let visible = 0;
       for (const route of routes) {
@@ -2722,6 +2764,8 @@
             ${remoteLink}
           </div>
         `);
+        marker.on('popupopen', () => showRoutePreview(route));
+        marker.on('popupclose', clearRoutePreview);
         marker.addTo(markerGroup);
         markers.push(marker);
         visible += 1;
