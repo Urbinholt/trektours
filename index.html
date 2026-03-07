@@ -2752,20 +2752,23 @@
         const localLink = route.localPath
           ? `<p><a href="${route.localPath}" target="_blank" rel="noopener">Open local GPX ↗</a></p>`
           : '';
+        const showOnMapLink = route.localPath
+          ? `<p><a href="#" class="show-on-map">Show on map</a></p>`
+          : '';
         const remoteLink = route.url
           ? `<p><a href="${route.url}" target="_blank" rel="noopener">Open on Trektours ↗</a></p>`
           : '';
+        marker._route = route;
         marker.bindPopup(`
           <div class="route-popup">
             ${thumb}
             <h3>${route.title}</h3>
             <p>${route.location || ''}</p>
+            ${showOnMapLink}
             ${localLink}
             ${remoteLink}
           </div>
         `);
-        marker.on('popupopen', () => showRoutePreview(route));
-        marker.on('popupclose', clearRoutePreview);
         marker.addTo(markerGroup);
         markers.push(marker);
         visible += 1;
@@ -2774,6 +2777,17 @@
     }
 
     renderMarkers();
+
+    map.on('click', (e) => {
+      const link = e.originalEvent?.target?.closest?.('.show-on-map');
+      if (!link) return;
+      e.originalEvent.preventDefault();
+      const marker = markerGroup.getLayers().find(m => m.isPopupOpen && m.isPopupOpen());
+      if (marker && marker._route) {
+        marker.closePopup();
+        showRoutePreview(marker._route);
+      }
+    });
 
     document.getElementById('filterInput').addEventListener('input', (event) => {
       renderMarkers(event.target.value);
