@@ -2769,6 +2769,16 @@
             ${remoteLink}
           </div>
         `);
+        marker.on('popupopen', function() {
+          const link = marker.getPopup().getElement()?.querySelector('.show-on-map');
+          if (link) {
+            link.onclick = (e) => {
+              e.preventDefault();
+              marker.closePopup();
+              showRoutePreview(marker._route);
+            };
+          }
+        });
         marker.addTo(markerGroup);
         markers.push(marker);
         visible += 1;
@@ -2777,17 +2787,6 @@
     }
 
     renderMarkers();
-
-    map.on('click', (e) => {
-      const link = e.originalEvent?.target?.closest?.('.show-on-map');
-      if (!link) return;
-      e.originalEvent.preventDefault();
-      const marker = markerGroup.getLayers().find(m => m.isPopupOpen && m.isPopupOpen());
-      if (marker && marker._route) {
-        marker.closePopup();
-        showRoutePreview(marker._route);
-      }
-    });
 
     document.getElementById('filterInput').addEventListener('input', (event) => {
       renderMarkers(event.target.value);
